@@ -78,12 +78,43 @@ const tools = [
   { label: 'Any website', d: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z"/>' },
 ].map((t, i) => ({ ...t, x: 4 + i * 11.5, y: 46 + 34 * Math.sin(i * 0.8) }));
 
-const listenChat = [
-  { from: 'me' as const, voice: '0:04', text: 'Can you sort lunch and tell Sam I’m running late?', t: '12:41' },
-  { from: 'q' as const, text: 'On it. Ordering your usual, and I’ve told Sam you’ll be 15 minutes.', t: '12:41' },
+// How it works: one voice note, followed through all four verbs
+const howChat = [
+  { from: 'me' as const, voice: '0:08', text: 'Sam’s birthday’s on Saturday. Can you sort dinner for the six of us? Somewhere nice, but not too pricey.', t: '18:40', step: 'h1' },
+  { from: 'q' as const, steps: ['Checking what Sam likes', 'Finding tables for six on Saturday', 'Comparing menus and prices', 'Drafting a message for the group'], t: '18:40', step: 'h2' },
+  { from: 'q' as const, text: 'Hanok Kitchen, Saturday at 19:30, table for six. About £22 a head. Book it and send the details to the group?', t: '18:41', buttons: ['Book it', 'Change time'], step: 'h3' },
+  { from: 'me' as const, text: 'Book it', t: '18:41', step: 'h4' },
+  { from: 'q' as const, text: 'Booked, and the group knows. I’ve saved Sam’s birthday too, so I’ll remind you a week before next year.', t: '18:41', step: 'h5' },
 ];
-const approveChat = [
-  { from: 'q' as const, text: 'Draft reply to the recruiter: “Thanks so much for getting back to me. Thursday works well.”', t: '11:30', buttons: ['Send it', 'Edit first'] },
+const howVerbs = ['listens', 'plans', 'asks first', 'remembers'];
+const howSkies = [
+  ['#a9c3e8', '#f0d3c4', '#f8e6d5'],
+  ['#c6b1c8', '#f3c29f', '#f8dfbf'],
+  ['#9f8fc0', '#e8a99a', '#f6cfae'],
+  ['#4f4a86', '#a283a8', '#ebbfa6'],
+];
+const heard: [string, boolean][] = [
+  ['Sam’s birthday', true], ['’s on ', false], ['Saturday', true], ['. Can you sort ', false],
+  ['dinner for the six of us', true], ['? Somewhere nice, but ', false], ['not too pricey', true], ['.', false],
+];
+const tokens = (t: string) => t.split(/(\s+)/).filter(Boolean);
+const heardFacts = [
+  ['Who', 'Sam, and five friends'],
+  ['When', 'Saturday 12 December, evening'],
+  ['Job', 'Book dinner for six'],
+  ['Budget', 'Up to about £25 each'],
+];
+const plan = [
+  ['Check what Sam likes', 'You told me in October he’s obsessed with Korean food.'],
+  ['Find a table for six on Saturday', 'Three places in town have space between 19:00 and 20:00.'],
+  ['Keep it under £25 a head', 'Hanok Kitchen comes in at about £22.'],
+  ['Draft a message for the group', 'So everyone knows where and when.'],
+];
+const knows = [
+  ['Sam', 'Loves Korean food'],
+  ['Usual lunch', 'Jollibee'],
+  ['Wake-up call', '7:50, by phone'],
+  ['Recruiter emails', 'Draft, never send'],
 ];
 
 const faqs = [
@@ -283,78 +314,87 @@ const faqs = [
 
       {site.demoYouTubeId && <Demo id={site.demoYouTubeId} />}
 
-      <!-- How it works, as footnotes to one sentence -->
-      <section class="how" id="how" aria-labelledby="how-title">
+      <!-- How it works: the sentence is the control, one request plays through it -->
+      <section class="how" id="how" aria-labelledby="how-title" data-how>
         <div class="container">
           <h2 id="how-title" class="how-title">
-            Quincy listens<a class="fn" href="#fn-1">(1)</a>, plans<a class="fn" href="#fn-2">(2)</a>,{' '}
-            <span class="soft">asks first<a class="fn" href="#fn-3">(3)</a> and remembers<a class="fn" href="#fn-4">(4)</a>.</span>
+            {(() => {
+              const v = (i: number) => (
+                <button type="button" class:list={['verb', { 'is-active': i === 0 }]} data-verb={i} aria-controls="how-stage" aria-pressed={i === 0 ? 'true' : 'false'}>{howVerbs[i]}</button>
+              );
+              return (
+                <>
+                  <span class="nw">Quincy {v(0)},</span> <span class="nw">{v(1)},</span><br class="how-br" />{' '}
+                  <span class="nw">{v(2)}</span> <span class="nw">and {v(3)}.</span>
+                </>
+              );
+            })()}
           </h2>
+          <p class="lede how-lede">Follow one voice note all the way through.</p>
 
-          <div class="fn-rows">
-            <article class="fn-row" id="fn-1">
-              <div class="fn-visual sky" style="--top:#a8c6ec;--mid:#d7e5f4;--low:#f1eee8">
-                <div class="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                <div class="chat-float is-active"><Chat items={listenChat} /></div>
-              </div>
-              <div class="fn-text">
-                <p class="fn-num">(1)</p>
-                <h3>Talk to it like a person.</h3>
-                <p>Send a voice note, or just say it out loud at home. Quincy streams its reply sentence by sentence, so it starts answering while it’s still thinking.</p>
-              </div>
-            </article>
-
-            <article class="fn-row fn-row-flip" id="fn-2">
-              <div class="fn-visual sky" style="--top:#c6b1c8;--mid:#f3c29f;--low:#f8dfbf">
-                <div class="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                <div class="sheet chain" aria-hidden="true">
-                  <p class="sheet-ask">“Print the formula sheet.”</p>
-                  <ol>
-                    <li>Searched AQA’s site</li>
-                    <li>Found the formula booklet</li>
-                    <li>Downloaded the PDF</li>
-                    <li>Sent page 1 to the printer</li>
-                  </ol>
+          <div class="how-stage" id="how-stage">
+            <div class="how-skies" aria-hidden="true">
+              {howSkies.map((c, i) => (
+                <div class:list={['how-sky sky', { 'is-active': i === 0 }]} data-sky={i} style={`--top:${c[0]};--mid:${c[1]};--low:${c[2]}`}>
+                  <div class="clouds"><i></i><i></i><i></i><i></i></div>
                 </div>
-              </div>
-              <div class="fn-text">
-                <p class="fn-num">(2)</p>
-                <h3>Ask for the outcome, not the steps.</h3>
-                <p>Quincy works out which apps, sites and devices it needs, chains them together, and changes course when a step fails.</p>
-              </div>
-            </article>
+              ))}
+            </div>
 
-            <article class="fn-row" id="fn-3">
-              <div class="fn-visual sky" style="--top:#8cbaea;--mid:#cde1f5;--low:#eef1f3">
-                <div class="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                <div class="chat-float is-active"><Chat items={approveChat} /></div>
-              </div>
-              <div class="fn-text">
-                <p class="fn-num">(3)</p>
-                <h3>Nothing goes out without your yes.</h3>
-                <p>Emails, messages, bookings and payments wait for you. Tell it a rule once, like “draft replies to recruiters, never send”, and it sticks.</p>
-              </div>
-            </article>
+            <div class="how-phone" aria-hidden="true">
+              <Phone time="18:40" class="how-reel reel"><Chat items={howChat} /></Phone>
+            </div>
 
-            <article class="fn-row fn-row-flip" id="fn-4">
-              <div class="fn-visual sky" style="--top:#c7d2ee;--mid:#f5d2c2;--low:#f7e5d3">
-                <div class="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                <div class="sheet memory" aria-hidden="true">
-                  <p class="sheet-ask">What Quincy knows</p>
-                  <dl>
-                    <div><dt>Usual lunch</dt><dd>Jollibee</dd></div>
-                    <div><dt>Wake-up call</dt><dd>7:50, by phone</dd></div>
-                    <div><dt>Recruiter emails</dt><dd>Draft, never send</dd></div>
-                    <div><dt>Printing</dt><dd>Page 1 unless told</dd></div>
-                  </dl>
+            <div class="how-panels">
+              <article class="panel is-active" data-panel="0" aria-label="Listens">
+                <p class="panel-label">What Quincy heard</p>
+                <p class="heard">
+                  {heard.map(([t, key]) => {
+                    const words = tokens(t).map((w) => (/\s/.test(w) ? w : <span class="w">{w}</span>));
+                    return key ? <mark>{words}</mark> : words;
+                  })}
+                </p>
+                <dl class="facts">
+                  {heardFacts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+                </dl>
+              </article>
+
+              <article class="panel" data-panel="1" aria-label="Plans">
+                <p class="panel-label">The plan</p>
+                <ol class="plan">
+                  {plan.map(([title, why]) => (
+                    <li><span class="st" aria-hidden="true"></span><strong>{title}</strong><span class="why">{why}</span></li>
+                  ))}
+                </ol>
+              </article>
+
+              <article class="panel" data-panel="2" aria-label="Asks first">
+                <p class="panel-label">Waiting for your yes</p>
+                <div class="held">
+                  <div class="held-card">
+                    <strong>Table for six at Hanok Kitchen</strong>
+                    <span class="state"><span class="st-wait">Waiting for you</span><span class="st-done">Booked</span></span>
+                    <span class="sub">Saturday 12 December, 19:30</span>
+                  </div>
+                  <div class="held-card">
+                    <strong>Message to “Sam’s birthday”</strong>
+                    <span class="state"><span class="st-wait">Waiting for you</span><span class="st-done">Sent</span></span>
+                    <span class="sub">The group chat, 5 people</span>
+                    <blockquote>Dinner for Sam’s birthday: Hanok Kitchen, Saturday at 19:30. See you there!</blockquote>
+                  </div>
                 </div>
-              </div>
-              <div class="fn-text">
-                <p class="fn-num">(4)</p>
-                <h3>It remembers your world.</h3>
-                <p>People, plans, projects and how you like things done. Quincy brings up what matters without being reminded.</p>
-              </div>
-            </article>
+                <p class="panel-note">Anything that books, buys or speaks for you waits for your yes. Tell it a rule once, like “draft recruiter emails, never send”, and it sticks.</p>
+              </article>
+
+              <article class="panel" data-panel="3" aria-label="Remembers">
+                <p class="panel-label">What Quincy knows</p>
+                <dl class="mem">
+                  <div class="fresh"><dt>Sam’s birthday <span class="new">New</span></dt><dd>12 December. Remind a week before</dd></div>
+                  {knows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+                </dl>
+                <p class="panel-note">It picks things up as you talk, so you never explain twice.</p>
+              </article>
+            </div>
           </div>
         </div>
       </section>
@@ -889,6 +929,221 @@ const faqs = [
       }
     </script>
 
+    <script>
+      // How it works: one voice note plays through listens, plans, asks first, remembers
+      const how = document.querySelector<HTMLElement>('[data-how]');
+      const hp = how?.querySelector<HTMLElement>('[data-phone]');
+      if (how && hp) {
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const verbs = Array.from(how.querySelectorAll<HTMLButtonElement>('[data-verb]'));
+        const panels = Array.from(how.querySelectorAll<HTMLElement>('[data-panel]'));
+        const skies = Array.from(how.querySelectorAll<HTMLElement>('[data-sky]'));
+        const stage = how.querySelector<HTMLElement>('.how-stage')!;
+        const list = hp.querySelector<HTMLElement>('.wa-chat')!;
+        const status = hp.querySelector<HTMLElement>('[data-phone-status]')!;
+        const clock = hp.querySelector<HTMLElement>('[data-phone-time]')!;
+        const $ = (step: string) => hp.querySelector<HTMLElement>(`[data-step="${step}"]`)!;
+        const durs = [10500, 8800, 9200, 7600];
+
+        let run = 0;
+        let cur = 0;
+        let inView = false;
+        const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+        const grow = (change: () => void) => {
+          const before = list.offsetHeight;
+          change();
+          const d = list.offsetHeight - before;
+          if (!d) return;
+          list.style.transition = 'none';
+          list.style.transform = `translateY(${d}px)`;
+          void list.offsetHeight;
+          list.style.transition = 'transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+          list.style.transform = 'translateY(0)';
+        };
+        const reveal = (step: string, a: boolean) => {
+          const el = $(step);
+          if (!a) { el.classList.add('is-shown'); return; }
+          grow(() => el.classList.add('is-shown', 'is-new'));
+          setTimeout(() => el.classList.remove('is-new'), 520);
+        };
+        const typing = async (ms: number, ok: () => boolean) => {
+          status.textContent = 'typing…';
+          status.classList.add('is-typing');
+          await wait(ms);
+          if (!ok()) return;
+          status.textContent = 'online';
+          status.classList.remove('is-typing');
+        };
+
+        const reset = () => {
+          hp.querySelectorAll('.msg').forEach((m) => m.classList.remove('is-shown', 'is-read', 'is-playing', 'is-new'));
+          hp.querySelectorAll('.is-tapped').forEach((b) => b.classList.remove('is-tapped'));
+          hp.querySelectorAll('.wa-step').forEach((st) => st.classList.remove('is-on', 'is-done'));
+          hp.querySelectorAll<HTMLElement>('[data-dur]').forEach((d) => { d.textContent = d.dataset.dur ?? ''; });
+          list.style.transition = 'none';
+          list.style.transform = 'none';
+          status.textContent = 'online';
+          status.classList.remove('is-typing');
+          clock.textContent = '18:40';
+          panels.forEach((p) => p.classList.remove('is-marked'));
+          how.querySelectorAll('.is-on, .is-doing, .is-done').forEach((el) => {
+            if (!el.closest('[data-phone]')) el.classList.remove('is-on', 'is-doing', 'is-done');
+          });
+        };
+
+        const setStage = (i: number) => {
+          cur = i;
+          verbs.forEach((v, k) => {
+            v.classList.remove('is-active');
+            v.classList.toggle('is-past', k < i);
+            v.setAttribute('aria-pressed', String(k === i));
+            v.style.setProperty('--dur', `${durs[k]}ms`);
+          });
+          void how.offsetWidth;
+          verbs[i].classList.add('is-active');
+          panels.forEach((p, k) => p.classList.toggle('is-active', k === i));
+          skies.forEach((s, k) => s.classList.toggle('is-active', k === i));
+        };
+
+        type Play = (a: boolean, ok: () => boolean) => Promise<void>;
+        const p0 = panels[0];
+        const plays: Play[] = [
+          // Listens: the voice note plays while the words land, then the important bits light up
+          async (a, ok) => {
+            const words = Array.from(p0.querySelectorAll<HTMLElement>('.w'));
+            const facts = Array.from(p0.querySelectorAll<HTMLElement>('.facts > div'));
+            const note = $('h1');
+            const dur = note.querySelector<HTMLElement>('[data-dur]')!;
+            if (!a) {
+              reveal('h1', false); note.classList.add('is-read');
+              words.forEach((w) => w.classList.add('is-on'));
+              p0.classList.add('is-marked');
+              facts.forEach((f) => f.classList.add('is-on'));
+              return;
+            }
+            await wait(500); if (!ok()) return;
+            reveal('h1', true);
+            await wait(500); if (!ok()) return;
+            note.classList.add('is-playing');
+            dur.textContent = '0:00';
+            const per = 5600 / words.length;
+            const t0 = performance.now();
+            for (let k = 0; k < words.length; k++) {
+              words[k].classList.add('is-on');
+              dur.textContent = `0:0${Math.min(8, Math.floor((performance.now() - t0) / 700))}`;
+              await wait(per); if (!ok()) return;
+            }
+            dur.textContent = '0:08';
+            note.classList.add('is-read');
+            await wait(300); if (!ok()) return;
+            p0.classList.add('is-marked');
+            await wait(900); if (!ok()) return;
+            for (const f of facts) { f.classList.add('is-on'); await wait(260); if (!ok()) return; }
+          },
+          // Plans: each step spins, then ticks, in the chat and in the plan at the same time
+          async (a, ok) => {
+            const chatSteps = Array.from($('h2').querySelectorAll<HTMLElement>('.wa-step'));
+            const rows = Array.from(panels[1].querySelectorAll<HTMLElement>('.plan li'));
+            if (!a) {
+              chatSteps.forEach((st) => st.classList.add('is-on', 'is-done'));
+              rows.forEach((r) => r.classList.add('is-done'));
+              reveal('h2', false);
+              return;
+            }
+            await typing(800, ok); if (!ok()) return;
+            chatSteps[0].classList.add('is-on');
+            reveal('h2', true);
+            for (let k = 0; k < rows.length; k++) {
+              if (k > 0) grow(() => chatSteps[k].classList.add('is-on'));
+              rows[k].classList.add('is-doing');
+              await wait(1050); if (!ok()) return;
+              chatSteps[k].classList.add('is-done');
+              rows[k].classList.remove('is-doing');
+              rows[k].classList.add('is-done');
+              await wait(200); if (!ok()) return;
+            }
+          },
+          // Asks first: both actions wait, then one tap sends them
+          async (a, ok) => {
+            const cards = Array.from(panels[2].querySelectorAll<HTMLElement>('.held-card'));
+            if (!a) {
+              reveal('h3', false); $('h3').querySelector('[data-button="0"]')?.classList.add('is-tapped');
+              reveal('h4', false); $('h4').classList.add('is-read');
+              cards.forEach((c) => c.classList.add('is-on', 'is-done'));
+              clock.textContent = '18:41';
+              return;
+            }
+            await typing(900, ok); if (!ok()) return;
+            clock.textContent = '18:41';
+            reveal('h3', true);
+            for (const c of cards) { await wait(350); if (!ok()) return; c.classList.add('is-on'); }
+            await wait(2600); if (!ok()) return;
+            $('h3').querySelector('[data-button="0"]')?.classList.add('is-tapped');
+            await wait(380); if (!ok()) return;
+            reveal('h4', true);
+            await wait(500); if (!ok()) return;
+            $('h4').classList.add('is-read');
+            for (const c of cards) { await wait(450); if (!ok()) return; c.classList.add('is-done'); }
+          },
+          // Remembers: the confirmation, and a new line in what Quincy knows
+          async (a, ok) => {
+            const fresh = panels[3].querySelector<HTMLElement>('.fresh')!;
+            if (!a) { reveal('h5', false); fresh.classList.add('is-on'); return; }
+            await typing(1000, ok); if (!ok()) return;
+            reveal('h5', true);
+            await wait(900); if (!ok()) return;
+            fresh.classList.add('is-on');
+          },
+        ];
+
+        const go = async (i: number, animate: boolean) => {
+          const my = ++run;
+          const ok = () => my === run;
+          reset();
+          for (let k = 0; k < i; k++) await plays[k](false, ok);
+          setStage(i);
+          if (!animate) { await plays[i](false, ok); return; }
+          let k = i;
+          while (ok()) {
+            const t0 = performance.now();
+            await plays[k](true, ok);
+            if (!ok()) return;
+            const left = durs[k] - (performance.now() - t0);
+            if (left > 0) await wait(left);
+            if (!ok()) return;
+            if (k === plays.length - 1) {
+              await wait(600); if (!ok()) return;
+              reset();
+              k = 0;
+            } else {
+              k += 1;
+            }
+            setStage(k);
+          }
+        };
+
+        verbs.forEach((v, k) => v.addEventListener('click', () => {
+          if (still) { how.classList.add('is-static'); go(k, false); }
+          else go(k, inView);
+        }));
+
+        if (still) {
+          how.classList.add('is-static');
+          go(3, false);
+        } else {
+          go(0, false);
+          reset();
+          setStage(0);
+          new IntersectionObserver(([e]) => {
+            inView = e.isIntersecting;
+            if (inView) go(cur, true);
+            else run += 1;
+          }, { threshold: 0.35 }).observe(stage);
+        }
+      }
+    </script>
+
     <script is:inline define:vars={{ formId: site.tallyFormId }}>
       if (formId) {
         document.querySelectorAll('[data-join]').forEach((el) => {
@@ -1205,100 +1460,218 @@ const faqs = [
     .is-scrolly .moment, .is-scrolly .moment.is-active, .is-scrolly .moment-text { transition: none; transform: none; }
   }
 
-  /* ---------- How it works (footnotes) ---------- */
+  /* ---------- How it works: one request, four verbs ---------- */
   .how { padding-block: var(--section); }
-  .how-title { max-width: 18ch; }
-  .fn {
-    font-family: var(--sans);
-    font-size: 0.32em;
-    font-weight: 600;
-    vertical-align: super;
-    margin-left: 0.15em;
-    color: var(--ink-faint);
-    text-decoration: none;
+  .how-title {
+    font-size: clamp(2.6rem, 1.1rem + 4.9vw, 5.6rem);
+    line-height: 1.02;
+    letter-spacing: -0.032em;
   }
-  .fn:hover { color: var(--ink); }
-
-  .fn-rows { margin-top: clamp(3rem, 2rem + 4vw, 5.5rem); border-top: 1px solid var(--line); }
-  .fn-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(2rem, 6vw, 6rem);
-    align-items: center;
-    padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem);
-    border-bottom: 1px solid var(--line);
-    scroll-margin-top: 2rem;
-  }
-  .fn-row-flip .fn-visual { order: 2; }
-  .fn-visual {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 5 / 4;
-    border-radius: 1.5rem;
-    overflow: hidden;
-    padding: clamp(1.25rem, 3vw, 2.5rem);
-  }
-  .fn-visual > .chat-float { width: min(100%, 21rem); }
-  .fn-num { font-size: 0.95rem; font-weight: 600; color: var(--ink-faint); margin-bottom: 0.9rem; }
-  .fn-text p:last-child { margin-top: 1rem; max-width: 26em; color: var(--ink-soft); }
-
-  .sheet {
-    width: min(100%, 21rem);
-    padding: 1.2rem 1.3rem;
-    border-radius: 0.9rem;
-    background: #fff;
-    box-shadow: 0 1px 1px rgba(35, 26, 41, 0.08), 0 24px 50px -28px rgba(35, 26, 41, 0.5);
-    font-size: 0.95rem;
-  }
-  .sheet-ask {
-    font-family: var(--serif);
-    font-size: 1.25rem;
-    font-variation-settings: 'opsz' 24;
-    margin-bottom: 0.9rem;
-  }
-  .chain ol {
-    list-style: none;
-    margin: 0;
+  .how-title .nw { white-space: nowrap; }
+  @media (max-width: 899px) { .how-br { display: none; } }
+  .verb {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
     padding: 0;
-    display: grid;
-    gap: 0.8rem;
+    cursor: pointer;
     position: relative;
+    white-space: nowrap;
+    transition: color 450ms ease;
   }
-  .chain ol::before {
+  .js .verb { color: #bdb3bf; }
+  .js .verb:hover { color: var(--ink-faint); }
+  .js .verb.is-past, .js .verb.is-active { color: var(--ink); }
+  .verb::after {
     content: '';
     position: absolute;
-    left: 0.5rem;
-    top: 0.6rem;
-    bottom: 0.6rem;
-    width: 1px;
-    background: rgba(35, 26, 41, 0.18);
+    left: 0.02em;
+    right: 0.02em;
+    bottom: -0.02em;
+    height: max(3px, 0.055em);
+    border-radius: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
   }
-  .chain li { position: relative; display: flex; align-items: center; gap: 0.75rem; font-weight: 550; }
-  .chain li::before {
+  .verb.is-active::after { animation: verbfill var(--dur, 9s) linear forwards; }
+  .how.is-static .verb.is-active::after { animation: none; transform: scaleX(1); }
+  .verb:focus-visible { outline: 2px solid var(--ink); outline-offset: 0.12em; border-radius: 0.1em; }
+  @keyframes verbfill { to { transform: scaleX(1); } }
+  .how-lede { margin-top: 1.5rem; }
+
+  .how-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-top: clamp(2.5rem, 2rem + 3vw, 4rem);
+    border-radius: 2rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5.5rem);
+    padding: clamp(2rem, 4vw, 3.75rem) clamp(2rem, 6vw, 6rem);
+  }
+  .how-skies { position: absolute; inset: 0; z-index: -1; }
+  .how-sky { position: absolute; inset: 0; opacity: 0; transition: opacity 1400ms ease; }
+  .how-sky.is-active { opacity: 1; }
+  .how-phone :global(.phone) { width: 320px; --ph: 600px; }
+
+  .how-panels { display: grid; justify-items: start; }
+  .panel {
+    grid-area: 1 / 1;
+    align-self: center;
+    width: 100%;
+    max-width: 33rem;
+    padding: clamp(1.5rem, 1rem + 1.6vw, 2.4rem);
+    border-radius: 1.5rem;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px) saturate(1.2);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 34px 70px -40px rgba(35, 26, 41, 0.55);
+  }
+  .js .panel {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px);
+    transition: opacity 400ms ease, transform 500ms var(--ease-out), visibility 0s linear 500ms;
+  }
+  .js .panel.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 500ms ease 200ms, transform 650ms var(--ease-out) 200ms, visibility 0s;
+  }
+  html:not(.js) .how-panels { gap: 1rem; }
+  html:not(.js) .panel { grid-area: auto; }
+  .panel-label { font-weight: 650; font-size: 0.95rem; color: var(--ink-soft); margin-bottom: 1.1rem; }
+  .panel-note { margin-top: 1.4rem; color: var(--ink-soft); font-size: 0.98rem; max-width: 30em; }
+
+  /* (1) listens */
+  .heard {
+    font-family: var(--serif);
+    font-size: clamp(1.45rem, 1.1rem + 1.1vw, 2.05rem);
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+    font-variation-settings: 'opsz' 36;
+  }
+  .js .heard .w { opacity: 0.14; transition: opacity 260ms ease; }
+  .js .heard .w.is-on { opacity: 1; }
+  .heard mark {
+    color: inherit;
+    background: linear-gradient(transparent 60%, rgba(242, 166, 104, 0.55) 60%) no-repeat 0 0 / 0% 100%;
+    transition: background-size 800ms var(--ease-out);
+  }
+  html:not(.js) .heard mark, .panel.is-marked .heard mark { background-size: 100% 100%; }
+  .facts { margin: 1.6rem 0 0; display: grid; }
+  .facts > div, .mem > div {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.65rem;
+    border-top: 1px solid rgba(35, 26, 41, 0.09);
+  }
+  .facts dt, .mem dt { color: var(--ink-soft); }
+  .facts dd, .mem dd { margin: 0; font-weight: 600; }
+  .js .facts > div { opacity: 0; transform: translateY(6px); transition: opacity 400ms ease, transform 500ms var(--ease-out); }
+  .js .facts > div.is-on { opacity: 1; transform: none; }
+
+  /* (2) plans */
+  .plan { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.15rem; }
+  .plan li { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); column-gap: 0.95rem; row-gap: 0.15rem; }
+  .plan .st {
+    grid-row: span 2;
+    width: 1.4rem;
+    height: 1.4rem;
+    margin-top: 0.05rem;
+    border-radius: 50%;
+    border: 1.5px solid rgba(35, 26, 41, 0.22);
+  }
+  .plan strong { font-weight: 650; }
+  .plan .why { color: var(--ink-soft); font-size: 0.95rem; }
+  .js .plan li { opacity: 0.32; transition: opacity 400ms ease; }
+  .js .plan li.is-doing, .js .plan li.is-done { opacity: 1; }
+  .plan li.is-doing .st { border-color: rgba(35, 26, 41, 0.15); border-top-color: var(--ink); animation: spin 800ms linear infinite; }
+  html:not(.js) .plan .st, .plan li.is-done .st {
+    border-color: var(--ink);
+    animation: none;
+    background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.6 8.3l2.2 2.2 4.4-4.7' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* (3) asks first */
+  .held { display: grid; gap: 0.75rem; }
+  .held-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.2rem 1rem;
+    padding: 1rem 1.1rem;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(35, 26, 41, 0.08);
+    line-height: 1.4;
+  }
+  .held-card strong { font-weight: 650; }
+  .held-card .sub { grid-column: 1; color: var(--ink-soft); font-size: 0.95rem; }
+  .held-card blockquote {
+    grid-column: 1 / -1;
+    margin: 0.6rem 0 0;
+    padding: 0.7rem 0.85rem;
+    border-radius: 0.7rem;
+    background: var(--paper);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .state { grid-column: 2; grid-row: 1; font-size: 0.9rem; font-weight: 650; white-space: nowrap; }
+  .st-wait { color: #a4582a; display: inline-flex; align-items: center; gap: 0.45rem; }
+  .st-wait::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; animation: blink 1.4s ease-in-out infinite; }
+  .st-done { color: #1d7a52; display: none; align-items: center; gap: 0.35rem; }
+  .st-done::before {
     content: '';
-    flex: none;
     width: 1rem;
     height: 1rem;
-    border-radius: 50%;
-    background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.6 8.3l2.2 2.2 4.4-4.7' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
-    position: relative;
-    z-index: 1;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.4l2.9 2.9 5.9-6.3' fill='none' stroke='%231d7a52' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
   }
+  .held-card.is-done .st-wait { display: none; }
+  .held-card.is-done .st-done { display: inline-flex; }
+  .js .held-card { opacity: 0; transform: translateY(8px); transition: opacity 400ms ease, transform 500ms var(--ease-out), box-shadow 500ms ease; }
+  .js .held-card.is-on { opacity: 1; transform: none; }
+  .held-card.is-done { box-shadow: 0 0 0 1.5px rgba(29, 122, 82, 0.35); }
+  @keyframes blink { 50% { opacity: 0.3; } }
 
-  .memory dl { margin: 0; display: grid; }
-  .memory dl > div {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-block: 0.6rem;
-    border-top: 1px solid rgba(35, 26, 41, 0.08);
+  /* (4) remembers */
+  .mem { margin: 0; display: grid; }
+  .mem > .fresh {
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+    border-radius: 0.75rem;
+    border-top-color: transparent;
+    background: rgba(242, 166, 104, 0.2);
+    overflow: hidden;
   }
-  .memory dt { color: var(--ink-soft); }
-  .memory dd { margin: 0; font-weight: 600; text-align: right; }
+  .mem > .fresh + div { border-top-color: transparent; }
+  .js .mem > .fresh {
+    max-height: 0;
+    padding-block: 0;
+    opacity: 0;
+    transition: max-height 700ms var(--ease-out), padding 700ms var(--ease-out), opacity 500ms ease 150ms;
+  }
+  .js .mem > .fresh.is-on { max-height: 6rem; padding-block: 0.75rem; opacity: 1; }
+  .new { display: block; margin-top: 0.15rem; font-size: 0.8rem; font-weight: 700; color: #1d7a52; }
 
   @media (max-width: 860px) {
-    .fn-row { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
-    .fn-row-flip .fn-visual { order: 0; }
+    .how-stage { grid-template-columns: minmax(0, 1fr); padding: 1.25rem; border-radius: 1.5rem; }
+    .how-phone { display: none; }
+    .panel { max-width: none; }
+    .facts > div, .mem > div { grid-template-columns: 6.5rem minmax(0, 1fr); }
+    .held-card { grid-template-columns: minmax(0, 1fr); }
+    .state { grid-column: 1; grid-row: auto; order: 3; margin-top: 0.35rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js .panel, .js .panel.is-active, .how-sky, .js .heard .w, .heard mark, .js .mem > .fresh { transition: none; }
+    .plan li.is-doing .st, .st-wait::before { animation: none; }
   }
 
   /* ---------- Personality cards ---------- */
