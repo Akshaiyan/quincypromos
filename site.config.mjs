@@ -2,7 +2,7 @@
 
 export default {
   // Your domain, with https:// and no trailing slash.
-  url: 'https://example.com',
+  url: 'https://meetquincy.com',
 
   // Tally waitlist form ID: the part after tally.so/r/ in your form's share link.
   // Leave empty and the "Join the beta" buttons will not open a form.
