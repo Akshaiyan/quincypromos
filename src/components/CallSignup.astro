@@ -1,6 +1,6 @@
 ---
-// The sign-up: leave your WhatsApp number and permission for Quincy to call you and set you up.
-// Every "Join the beta" button on the page scrolls here. The first 50 are founding members.
+// The sign-up: leave your WhatsApp number to join the private beta. People are let in in small batches
+// and hear back on WhatsApp. Every "Join the beta" button on the page scrolls here.
 //
 // Two full-bleed scenes:
 //  1. The call. The room goes dark, the headline lands, and a phone drifts down out of the haze,
@@ -90,16 +90,16 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
               required
               data-call-phone
             />
-            <button class="su-btn" type="submit" data-call-submit>Have Quincy call me</button>
+            <button class="su-btn" type="submit" data-call-submit>Join the beta</button>
           </div>
           <label class="su-ok">
             <input type="checkbox" required data-call-consent />
             <span class="su-box" aria-hidden="true"></span>
-            <span>Quincy can call and message me on WhatsApp to set me up.</span>
+            <span>Quincy can message me on WhatsApp about the beta.</span>
           </label>
           <input type="text" name="website" class="su-hp" tabindex="-1" autocomplete="off" aria-hidden="true" data-call-hp />
           <p class="su-error" role="alert" data-call-error></p>
-          <p class="su-small">The first 50 people are founding members. Your number is only used for the Quincy beta, and it’s deleted if you ask.</p>
+          <p class="su-small">We’re letting people in in small batches. Your number is only used for the Quincy beta, and it’s deleted if you ask.</p>
         </form>
 
         <div class="su-done" data-call-done hidden tabindex="-1">
@@ -319,8 +319,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       set: (v: string) => { try { localStorage.setItem(KEY, v); } catch { /* private mode */ } },
       del: () => { try { localStorage.removeItem(KEY); } catch { /* private mode */ } },
     };
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const ringLine = from ? ` It’ll ring from ${from}, so save the number.` : '';
+    const fromLine = from ? ` It’ll come from ${from}, so save the number.` : '';
 
     // Once you've signed up, the call on screen picks up and the timer starts
     const cpSub = section.querySelector<HTMLElement>('[data-cp-sub]')!;
@@ -332,13 +331,8 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
         answeredAt = (performance.now() - t0) / 1000;
         run();
       }
-      let s = 0;
-      cpSub.textContent = '0:00';
-      timer = window.setInterval(() => {
-        s += 1;
-        cpSub.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-        if (s >= 599) window.clearInterval(timer);
-      }, 1000);
+      cpSub.textContent = 'You’re on the list';
+      window.clearInterval(timer);
     };
 
     const showDone = (title: string, body: string, focus = true) => {
@@ -352,11 +346,9 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
     };
     const showMember = (st: Status, focus = true) => {
       if (st.invited) {
-        showDone('You’re in.', 'Quincy has called you on WhatsApp. If you missed it, message it there.', focus);
-      } else if (st.founding) {
-        showDone(`Founding member No. ${pad(st.memberNo)}`, `Quincy will ring you on WhatsApp to get you set up. Pick up.${ringLine}`, focus);
+        showDone('Your spot is open.', 'Check WhatsApp for your invite to Quincy.', focus);
       } else {
-        showDone('You’re on the list.', `The founding spots have gone, but you’re next in line. Quincy will ring you on WhatsApp when your spot opens.${ringLine}`, focus);
+        showDone('Welcome to what comes after the chatbot.', `You’re on the list for the Quincy beta. We’re letting people in in small batches, and you’ll get a WhatsApp message when your spot opens.${fromLine}`, focus);
       }
       document.querySelectorAll<HTMLElement>('.site-header [data-join]').forEach((b) => { b.textContent = 'You’re in'; });
     };
@@ -369,7 +361,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       e.preventDefault();
       error.textContent = '';
       if (phone.value.replace(/[^\d]/g, '').length < 8) return fail('Add your WhatsApp number, with the country code if you’re outside the UK.', phone);
-      if (!consent.checked) return fail('Tick the box so Quincy is allowed to call you.', consent);
+      if (!consent.checked) return fail('Tick the box so Quincy can message you about the beta.', consent);
       submit.disabled = true;
       submit.textContent = 'Saving…';
       try {
@@ -384,7 +376,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
         if (out.existing) {
           showDone(
             out.invited ? 'You’re already in.' : 'You’re already on the list.',
-            out.invited ? 'Quincy has called that number. Check WhatsApp.' : `Quincy will ring that number on WhatsApp to set you up.${ringLine}`,
+            out.invited ? 'Your invite went to that number. Check WhatsApp.' : `You’ll get a WhatsApp message on that number when your spot opens.${fromLine}`,
           );
           return;
         }
@@ -394,7 +386,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
         fail('You look offline. Check your connection and try again.');
       } finally {
         submit.disabled = false;
-        submit.textContent = 'Have Quincy call me';
+        submit.textContent = 'Join the beta';
       }
     });
 
@@ -853,6 +845,12 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
     text-wrap: balance;
   }
   .su-done-text { margin-top: 0.75rem; font-size: 1.1rem; line-height: 1.5; color: rgba(255, 255, 255, 0.78); }
+  /* signing up: the call settles, and the light comes up */
+  .su.is-answered .cp-no { opacity: 0; transform: scale(0.6); transition: opacity 0.4s ease, transform 0.4s ease; }
+  .su.is-answered .cp-sub { color: #231a29; font-weight: 500; }
+  .su.is-done .su-bloom { scale: 1.35; filter: brightness(1.3); transition: scale 2.6s var(--ease), filter 2.6s ease; }
+  .su.is-done .cp-glow { opacity: 1; filter: brightness(1.4); transition: filter 2s ease; }
+  .su.is-done .su-waves i { animation-duration: 6s; }
 
   @media (max-width: 1079px) {
     .su-side { text-align: left; }
