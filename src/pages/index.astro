@@ -76,7 +76,18 @@ const tools = [
   { label: 'Lights', d: '<path d="M9 17.5h6M10 20.5h4M12 3.5a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2v.2h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3.5z"/>' },
   { label: 'Food delivery', d: '<path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>' },
   { label: 'Any website', d: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z"/>' },
-].map((t, i) => ({ ...t, x: 4 + i * 11.5, y: 46 + 34 * Math.sin(i * 0.8) }));
+];
+// Things you can just say. Tool numbers point into the list above, in the order Quincy uses them.
+const asks = [
+  { text: 'Find the AQA physics formula sheet and print page 1.', tools: [8, 5], reply: 'Found it on AQA’s site. Page 1 is printing.' },
+  { text: 'Dim the lights to 30% and make them warm.', tools: [6], reply: 'Done. Very cosy in here now.' },
+  { text: 'Anything important in my inbox?', tools: [0], reply: 'Two things: the recruiter replied about Thursday, and your train’s moved to 9:12.' },
+  { text: 'Tell Mum I’ll ring her at 6.', tools: [1, 2], reply: 'Drafted: “I’ll ring you at 6.” Want me to send it? I’ve put a reminder in for 6 too.' },
+  { text: 'What’s on tomorrow?', tools: [2], reply: 'Stats test at 10, then you’re free until 3.' },
+  { text: 'Order my usual for lunch.', tools: [7], reply: 'Jollibee, £9.47, in the basket. Shall I pay?' },
+  { text: 'Wake me up with a call at 7:50.', tools: [2, 3], reply: 'Your test’s at 10, so 7:50 works. I’ll ring you then. Don’t make me ring twice.' },
+  { text: 'I’m heading out. Turn everything off.', tools: [6, 4], reply: 'Lights off, laptop asleep. Have a good one.' },
+];
 
 // How it works: one voice note, followed through all four verbs
 const howChat = [
@@ -243,22 +254,40 @@ const faqs = [
         </div>
       </section>
 
-      <!-- Everything Quincy can reach -->
-      <section class="reach" aria-labelledby="reach-title">
+      <!-- Everything Quincy can reach: say something, watch what it uses -->
+      <section class="reach" aria-labelledby="reach-title" data-reach data-asks={JSON.stringify(asks)}>
         <div class="container">
           <h2 id="reach-title" class="center">One voice for everything<br /><span class="soft">you’d normally juggle.</span></h2>
+
+          <div class="say" aria-hidden="true">
+            <p class="say-line" data-say-line>
+              <span class="say-wave"><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="say-text" data-say-text>“{asks[0].text}”</span>
+            </p>
+          </div>
+
+          <div class="tools-wrap" data-tools-wrap>
+          <svg class="tools-arcs" aria-hidden="true" data-arcs></svg>
           <ul class="tools" aria-label="What Quincy works with">
-            {tools.map((t) => (
-              <li class="tool" style={`--x:${t.x}%;--y:${t.y}%`}>
-                <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={t.d} /></span>
-                <span class="tool-label">{t.label}</span>
+            {tools.map((t, i) => (
+              <li>
+                <button type="button" class:list={['tool', { 'is-on': asks[0].tools.includes(i) }]} data-tool={i} aria-label={`${t.label}: show an example`}>
+                  <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={t.d} /></span>
+                  <span class="tool-label">{t.label}</span>
+                </button>
               </li>
             ))}
           </ul>
-          <p class="lede center reach-copy">
-            Email, WhatsApp, Google Calendar, your phone and laptop, printers, smart lights, and ordinary websites,
-            including the ones with no app.
+          </div>
+
+          <p class="say-reply is-in" aria-hidden="true" data-say-reply-wrap>
+            <span class="say-q">q</span><span data-say-reply>{asks[0].reply}</span>
           </p>
+          <p class="say-hint">Tap any of them to see it work.</p>
+
+          <ul class="sr-only">
+            {asks.map((a) => <li>You say: “{a.text}” Quincy replies: “{a.reply}”</li>)}
+          </ul>
         </div>
       </section>
 
@@ -432,6 +461,32 @@ const faqs = [
               <div class="pcard-caption">
                 <h3>It holds you to your word.</h3>
                 <p>The plans you mention in passing don’t quietly disappear.</p>
+              </div>
+            </article>
+            <article class="pcard pcard-dark sky" style="--top:#2f2d5c;--mid:#5b4a7d;--low:#94708f">
+              <div class="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <div class="pcard-chat chat-float is-active">
+                <Chat items={[
+                  { from: 'q', text: 'It’s late. Three new emails, none urgent. I’ll bring them up at breakfast.', t: '23:41' },
+                  { from: 'me', text: 'legend', t: '23:41' },
+                ]} />
+              </div>
+              <div class="pcard-caption">
+                <h3>It knows what can wait.</h3>
+                <p>Not every ping deserves your attention. Quincy decides which ones do.</p>
+              </div>
+            </article>
+            <article class="pcard sky" style="--top:#9cb8e4;--mid:#d9e4f1;--low:#f4eee6">
+              <div class="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <div class="pcard-chat chat-float is-active">
+                <Chat items={[
+                  { from: 'me', text: 'Just send the recruiter a yes', t: '11:02' },
+                  { from: 'q', text: 'You told me to always let you check recruiter emails first. Here’s the draft, it’s two lines.', t: '11:02', buttons: ['Looks good, send'] },
+                ]} />
+              </div>
+              <div class="pcard-caption">
+                <h3>It keeps your rules.</h3>
+                <p>Even on the days you’d rather it didn’t.</p>
               </div>
             </article>
           </div>
@@ -1144,6 +1199,108 @@ const faqs = [
       }
     </script>
 
+    <script>
+      // Reach: a request types out, the tools it needs light up in order, Quincy replies
+      const reach = document.querySelector<HTMLElement>('[data-reach]');
+      if (reach) {
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const asks = JSON.parse(reach.dataset.asks ?? '[]') as { text: string; tools: number[]; reply: string }[];
+        const line = reach.querySelector<HTMLElement>('[data-say-line]')!;
+        const text = reach.querySelector<HTMLElement>('[data-say-text]')!;
+        const reply = reach.querySelector<HTMLElement>('[data-say-reply]')!;
+        const replyWrap = reach.querySelector<HTMLElement>('[data-say-reply-wrap]')!;
+        const tiles = Array.from(reach.querySelectorAll<HTMLButtonElement>('[data-tool]'));
+        const wrap = reach.querySelector<HTMLElement>('[data-tools-wrap]')!;
+        const arcs = reach.querySelector<SVGSVGElement>('[data-arcs]')!;
+        const NS = 'http://www.w3.org/2000/svg';
+        const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+        const clearArcs = () => { arcs.replaceChildren(); };
+        const arc = (from: number, to: number, animate: boolean) => {
+          const box = wrap.getBoundingClientRect();
+          const pt = (k: number) => {
+            const r = tiles[k].querySelector('.tool-icon')!.getBoundingClientRect();
+            return [r.left + r.width / 2 - box.left, r.top - box.top - 14];
+          };
+          const [x1, y1] = pt(from);
+          const [x2, y2] = pt(to);
+          if (Math.abs(y1 - y2) > 10) return;
+          const h = Math.min(44, Math.max(26, Math.abs(x2 - x1) * 0.12));
+          const path = document.createElementNS(NS, 'path');
+          path.setAttribute('d', `M${x1} ${y1} C${x1} ${Math.min(y1, y2) - h}, ${x2} ${Math.min(y1, y2) - h}, ${x2} ${y2 - 4}`);
+          const dot = document.createElementNS(NS, 'circle');
+          dot.setAttribute('cx', String(x2)); dot.setAttribute('cy', String(y2 - 1)); dot.setAttribute('r', '3');
+          arcs.append(path, dot);
+          const len = path.getTotalLength();
+          path.style.setProperty('--len', String(len));
+          if (!animate) { path.classList.add('is-drawn'); dot.classList.add('is-drawn'); return; }
+          void path.getBoundingClientRect();
+          requestAnimationFrame(() => { path.classList.add('is-drawn'); dot.classList.add('is-drawn'); });
+        };
+        let run = 0;
+        let cur = 0;
+        let inView = false;
+
+        const play = async (i: number, animate: boolean) => {
+          const my = ++run;
+          const ok = () => my === run;
+          cur = i;
+          const a = asks[i];
+          tiles.forEach((t) => t.classList.remove('is-on'));
+          replyWrap.classList.remove('is-in');
+          line.classList.remove('is-speaking');
+          clearArcs();
+          if (!animate) {
+            text.textContent = `“${a.text}”`;
+            a.tools.forEach((k, n) => { tiles[k].classList.add('is-on'); if (n > 0) arc(a.tools[n - 1], k, false); });
+            reply.textContent = a.reply;
+            replyWrap.classList.add('is-in');
+            return;
+          }
+          await wait(350); if (!ok()) return;
+          text.textContent = '“';
+          line.classList.add('is-speaking');
+          for (const ch of a.text) {
+            text.textContent += ch;
+            await wait(ch === ' ' ? 45 : 32); if (!ok()) return;
+          }
+          text.textContent += '”';
+          line.classList.remove('is-speaking');
+          await wait(400); if (!ok()) return;
+          for (let n = 0; n < a.tools.length; n++) {
+            if (n > 0) { arc(a.tools[n - 1], a.tools[n], true); await wait(550); if (!ok()) return; }
+            tiles[a.tools[n]].classList.add('is-on');
+            await wait(450); if (!ok()) return;
+          }
+          reply.textContent = a.reply;
+          replyWrap.classList.add('is-in');
+          await wait(3400); if (!ok()) return;
+          if (inView) play((i + 1) % asks.length, true);
+        };
+
+        tiles.forEach((t, k) => t.addEventListener('click', () => {
+          const options = asks.map((a, i) => ({ a, i })).filter(({ a }) => a.tools.includes(k));
+          const next = options.find(({ i }) => i !== cur) ?? options[0];
+          if (next) play(next.i, !still);
+        }));
+
+        const redraw = () => {
+          clearArcs();
+          const a = asks[cur];
+          a.tools.forEach((k, n) => { if (n > 0 && tiles[k].classList.contains('is-on')) arc(a.tools[n - 1], k, false); });
+        };
+        window.addEventListener('resize', () => { if (arcs.childElementCount) redraw(); });
+        document.fonts.ready.then(() => { if (run === 0) play(0, false); });
+
+        if (!still) {
+          new IntersectionObserver(([e]) => {
+            inView = e.isIntersecting;
+            if (inView) play((cur + 1) % asks.length, true);
+            else run += 1;
+          }, { threshold: 0.5 }).observe(reach);
+        }
+      }
+    </script>
+
     <script is:inline define:vars={{ formId: site.tallyFormId }}>
       if (formId) {
         document.querySelectorAll('[data-join]').forEach((el) => {
@@ -1305,58 +1462,172 @@ const faqs = [
     .hero-stage :global(.phone) { --ph: min(620px, 82svh); }
   }
 
-  /* ---------- Reach ---------- */
+  /* ---------- Reach: say it, watch what lights up ---------- */
   .reach { padding-block: clamp(3rem, 2rem + 4vw, 6rem) var(--section); }
   .center { text-align: center; margin-inline: auto; }
+
+  .say {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: calc(2 * 1.12em + 0.2em);
+    margin: clamp(3rem, 2rem + 3vw, 4.5rem) auto 0;
+    max-width: 26ch;
+    font-family: var(--serif);
+    font-size: clamp(1.75rem, 1rem + 2.3vw, 3rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'opsz' 48;
+    text-align: center;
+  }
+  .say-line { text-wrap: balance; }
+  .say-wave {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 0.6em;
+    margin-right: 0.3em;
+    vertical-align: 0.02em;
+  }
+  .say-wave i { width: 3px; border-radius: 2px; background: var(--ink-faint); transition: height 200ms ease; }
+  .tools-wrap { position: relative; }
+  .tools-arcs { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+  .tools-arcs :global(path) {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: var(--len);
+    stroke-dashoffset: var(--len);
+    transition: stroke-dashoffset 650ms var(--ease-out), opacity 300ms ease;
+  }
+  .tools-arcs :global(path.is-drawn) { stroke-dashoffset: 0; }
+  .tools-arcs :global(circle) { fill: var(--ink); opacity: 0; transition: opacity 200ms ease 500ms; }
+  .tools-arcs :global(circle.is-drawn) { opacity: 1; }
+  .tools-arcs.is-clearing { opacity: 0; transition: opacity 250ms ease; }
+  .say-wave i:nth-child(1) { height: 35%; }
+  .say-wave i:nth-child(2) { height: 70%; }
+  .say-wave i:nth-child(3) { height: 100%; }
+  .say-wave i:nth-child(4) { height: 60%; }
+  .say-wave i:nth-child(5) { height: 40%; }
+  .say-line.is-speaking .say-wave i { background: var(--ink); animation: talk 700ms ease-in-out infinite alternate; }
+  .say-line.is-speaking .say-wave i:nth-child(2) { animation-delay: -200ms; }
+  .say-line.is-speaking .say-wave i:nth-child(3) { animation-delay: -450ms; }
+  .say-line.is-speaking .say-wave i:nth-child(4) { animation-delay: -100ms; }
+  .say-line.is-speaking .say-wave i:nth-child(5) { animation-delay: -330ms; }
+  .say-line.is-speaking .say-text::after {
+    content: '';
+    display: inline-block;
+    width: 2px;
+    height: 0.85em;
+    margin-left: 0.06em;
+    vertical-align: -0.08em;
+    background: var(--ink);
+  }
+  @keyframes talk { from { height: 25%; } to { height: 100%; } }
+
   .tools {
-    position: relative;
     list-style: none;
-    margin: 3.5rem auto 0;
+    margin: clamp(3rem, 2rem + 2.5vw, 4.25rem) auto 0;
     padding: 0;
     max-width: 1040px;
-    height: 230px;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
   }
   .tool {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.6rem;
     width: 6.5rem;
-    transform: translate(-50%, -50%);
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: opacity 400ms ease, transform 500ms var(--ease-out);
   }
+  .tools:has(.is-on) .tool:not(.is-on) { opacity: 0.42; }
+  .tool:hover { opacity: 1 !important; }
   .tool-icon {
     display: grid;
     place-items: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: 0.9rem;
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 1rem;
     background: #fff;
     box-shadow: 0 0 0 1px rgba(35, 26, 41, 0.08), 0 6px 14px -10px rgba(35, 26, 41, 0.4);
+    transition: background 350ms ease, box-shadow 450ms ease, transform 500ms var(--ease-out);
   }
   .tool-icon svg {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.55rem;
+    height: 1.55rem;
     fill: none;
     stroke: var(--ink);
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
+    transition: stroke 350ms ease;
   }
   .tool-label { font-size: 0.8125rem; font-weight: 600; color: var(--ink-soft); }
-  .reach-copy { margin-top: 2.5rem; max-width: 34em; }
+  .tool.is-on .tool-icon {
+    background: var(--ink);
+    transform: translateY(-6px);
+    box-shadow: 0 18px 30px -16px rgba(35, 26, 41, 0.7), 0 0 0 6px rgba(242, 166, 104, 0.28);
+  }
+  .tool.is-on .tool-icon svg { stroke: #fff; }
+  .tool.is-on .tool-label { color: var(--ink); }
+  .tool:focus-visible { outline: none; }
+  .tool:focus-visible .tool-icon { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .say-reply {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.7rem;
+    min-height: 3.4em;
+    max-width: 34rem;
+    margin: clamp(2rem, 1.5rem + 1.5vw, 2.75rem) auto 0;
+    font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+    line-height: 1.45;
+    text-align: left;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 300ms ease, transform 400ms var(--ease-out);
+  }
+  .say-reply.is-in { opacity: 1; transform: none; transition: opacity 500ms ease, transform 600ms var(--ease-out); }
+  .say-q {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    margin-top: -0.15rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font: italic 520 1.15rem/1 var(--serif);
+    padding-bottom: 0.2rem;
+  }
+  .say-hint { text-align: center; margin-top: 0.75rem; font-size: 0.9rem; color: var(--ink-faint); }
 
   @media (max-width: 860px) {
+    .say { min-height: calc(3 * 1.12em + 0.2em); }
     .tools {
-      height: auto;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 1.5rem 0.5rem;
-      max-width: 26rem;
+      max-width: 24rem;
     }
-    .tool { position: static; transform: none; width: auto; }
+    .tools li { display: flex; justify-content: center; }
+    .tool { width: auto; }
+    .say-reply { min-height: 4.4em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .say-line.is-speaking .say-wave i { animation: none; }
+    .tool, .tool-icon, .say-reply { transition: none; }
   }
 
   /* ---------- A day with Quincy ---------- */
@@ -1696,6 +1967,8 @@ const faqs = [
   .pcard-chat { width: min(100%, 21rem); margin-inline: auto; }
   .pcard-caption h3 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); }
   .pcard-caption p { margin-top: 0.5rem; color: var(--ink-soft); max-width: 22em; }
+  .pcard-dark .pcard-caption { color: #fff; }
+  .pcard-dark .pcard-caption p { color: rgba(255, 255, 255, 0.78); }
 
   @media (max-width: 860px) {
     .pcards { grid-template-columns: minmax(0, 1fr); }
