@@ -234,9 +234,12 @@ const line2 = 'Quincy calls first.'.split(' ');
     document.querySelectorAll<HTMLAnchorElement>('[data-join]').forEach((a) =>
       a.addEventListener('click', (e) => {
         e.preventDefault();
+        e.stopPropagation();
         play(true);
-        form.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
-        if (!form.hidden) setTimeout(() => phone.focus({ preventScroll: true }), still ? 0 : 900);
+        const lenis = (window as unknown as { lenis?: { scrollTo: (t: HTMLElement, o?: object) => void } }).lenis;
+        if (lenis) lenis.scrollTo(form, { offset: -(window.innerHeight - form.offsetHeight) / 2, duration: 1.8 });
+        else form.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+        if (!form.hidden) setTimeout(() => phone.focus({ preventScroll: true }), still ? 0 : 1500);
       }),
     );
 

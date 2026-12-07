@@ -27,6 +27,8 @@ html {
   scroll-behavior: smooth;
   background: var(--paper);
 }
+/* Lenis does the smoothing; native smooth scrolling would fight it */
+html.lenis { scroll-behavior: auto !important; }
 
 body {
   margin: 0;

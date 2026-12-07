@@ -540,6 +540,26 @@ const faqs = [
 
 
     <script>
+      // Smooth, weighted scrolling (Lenis). Off for people who've asked for less motion.
+      import Lenis from 'lenis';
+      import 'lenis/dist/lenis.css';
+
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const lenis = new Lenis({ autoRaf: true, lerp: 0.08, wheelMultiplier: 0.9 });
+        (window as unknown as { lenis?: Lenis }).lenis = lenis;
+        // In-page links glide instead of jumping
+        document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]:not([data-join])').forEach((a) =>
+          a.addEventListener('click', (e) => {
+            const id = a.getAttribute('href') ?? '';
+            if (id.length < 2 || !document.querySelector(id)) return;
+            e.preventDefault();
+            lenis.scrollTo(id, { duration: 1.6 });
+          }),
+        );
+      }
+    </script>
+
+    <script>
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       // Headline blur-in
@@ -902,7 +922,9 @@ const faqs = [
           tab.addEventListener('click', () => {
             const total = track.offsetHeight - window.innerHeight;
             const top = track.getBoundingClientRect().top + window.scrollY + (total * i) / (n - 1) + 2;
-            window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+            const lenis = (window as unknown as { lenis?: { scrollTo: (t: number, o?: object) => void } }).lenis;
+            if (lenis) lenis.scrollTo(top, { duration: 1.4 });
+            else window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
           });
         });
       }
