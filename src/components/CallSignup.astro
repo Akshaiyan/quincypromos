@@ -2,136 +2,300 @@
 // The sign-up: leave your WhatsApp number and permission for Quincy to call you and set you up.
 // Every "Join the beta" button on the page scrolls here. The first 50 are founding members.
 //
-// It plays as a scene: the room goes dark, the headline lands, the phone wakes and rings, then
-// the form appears. Scrolling on, the sun rises behind a giant "quincy" and the page ends at dawn.
+// Two full-bleed scenes:
+//  1. The call. The room goes dark, the headline lands, and a phone drifts down out of the haze,
+//     turning slowly, until it faces you, wakes and rings. The form sits beside it.
+//  2. The sunrise. Pinned while you scroll: a line of light on the horizon, the sun breaking,
+//     rays, a flash, and "quincy" rising out of the horizon letter by letter. Then the footer.
 import site from '../../site.config.mjs';
 
 const year = new Date().getFullYear();
 const ringsFrom = site.quincyWhatsApp ? site.quincyWhatsApp.trim() : '';
 const line1 = 'Every assistant so far has waited for you.'.split(' ');
 const line2 = 'Quincy calls first.'.split(' ');
+
+// The phone's metal frame is a stack of thin slices; the middle ones catch more light
+const SLICES = 16;
+const slices = Array.from({ length: SLICES }, (_, i) => {
+  const k = i / (SLICES - 1);
+  return { k: k.toFixed(3), l: (1 - Math.abs(2 * k - 1)).toFixed(3) };
+});
+
+// "quincy" rises from the middle out, like the sun behind it
+const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }));
 ---
 
 <section class="su" id="join" aria-labelledby="join-title" data-signup data-from={ringsFrom}>
-  <canvas class="su-stars" data-stars aria-hidden="true"></canvas>
+  <!-- ============ 1. the call ============ -->
+  <div class="su-stage" data-su-stage>
+    <canvas class="su-stars" data-stars aria-hidden="true"></canvas>
+    <div class="su-haze" aria-hidden="true"><i></i><i></i></div>
 
-  <div class="container su-inner">
-    <h2 id="join-title" class="su-title">
-      <span class="su-l1">{line1.map((w, i) => <><span class="w" style={`--t:${(0.25 + i * 0.07).toFixed(2)}s`}>{w}</span>{' '}</>)}</span>
-      <br />
-      <span class="su-l2">{line2.map((w, i) => <><span class="w" style={`--t:${(1.35 + i * 0.12).toFixed(2)}s`}>{w}</span>{' '}</>)}</span>
-    </h2>
+    <div class="su-grid">
+      <h2 id="join-title" class="su-title">
+        <span class="su-l1">{line1.map((w, i) => <><span class="w" style={`--t:${(0.2 + i * 0.07).toFixed(2)}s`}>{w}</span>{' '}</>)}</span>
+        <span class="su-l2">{line2.map((w, i) => <><span class="w" style={`--t:${(1.1 + i * 0.13).toFixed(2)}s`}>{w}</span>{' '}</>)}</span>
+      </h2>
 
-    <div class="cp-wrap" aria-hidden="true">
-      <div class="su-bloom"></div>
-      <div class="cp">
-        <div class="cp-screen">
-          <div class="clouds"><i></i><i></i><i></i><i></i></div>
-          <p class="cp-top cp-in" style="--t:2.75s">WhatsApp voice call</p>
-          <span class="cp-avatar cp-in" style="--t:2.85s"><span class="cp-ring"></span><span class="cp-ring"></span>q</span>
-          <p class="cp-name cp-in" style="--t:2.95s">Quincy</p>
-          <p class="cp-sub cp-in" style="--t:3.05s" data-cp-sub>Calling…</p>
-          <span class="cp-actions cp-in" style="--t:3.15s">
-            <span class="cp-btn cp-no"><svg viewBox="0 0 24 24"><path d="M4 14.5c4.5-4 11.5-4 16 0l-1.8 2.2-3.2-1.3v-2.2a10 10 0 0 0-6 0v2.2L5.8 16.7z" /></svg></span>
-            <span class="cp-btn cp-yes"><svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" /></svg></span>
-          </span>
-          <span class="cp-off"></span>
-          <span class="cp-flash"></span>
+      <div class="cp-wrap" aria-hidden="true" data-cp-wrap>
+        <div class="su-bloom"></div>
+        <div class="su-waves"><i></i><i></i><i></i></div>
+        <div class="cp-floor" data-cp-floor></div>
+        <div class="cp-glow" data-cp-glow></div>
+        <div class="cp-stage">
+          <div class="cp-body" data-cp-body>
+            <div class="cp-rig">
+              {slices.map((s) => <span class="cp-slice" style={`--k:${s.k};--l:${s.l}`}></span>)}
+
+              <div class="cp-back">
+                <span class="cp-plateau"><i class="cp-lens"></i><i class="cp-lens"></i><i class="cp-flashdot"></i></span>
+                <span class="cp-logo">q</span>
+                <span class="cp-shade" data-shade></span>
+                <span class="cp-glare"><i data-glare></i></span>
+              </div>
+
+              <div class="cp">
+                <div class="cp-screen">
+                  <div class="clouds"><i></i><i></i><i></i><i></i></div>
+                  <p class="cp-top cp-in" style="--t:0.2s">WhatsApp voice call</p>
+                  <span class="cp-avatar cp-in" style="--t:0.3s"><span class="cp-ring"></span><span class="cp-ring"></span>q</span>
+                  <p class="cp-name cp-in" style="--t:0.4s">Quincy</p>
+                  <p class="cp-sub cp-in" style="--t:0.5s" data-cp-sub>Calling…</p>
+                  <span class="cp-actions cp-in" style="--t:0.6s">
+                    <span class="cp-btn cp-no"><svg viewBox="0 0 24 24"><path d="M4 14.5c4.5-4 11.5-4 16 0l-1.8 2.2-3.2-1.3v-2.2a10 10 0 0 0-6 0v2.2L5.8 16.7z" /></svg></span>
+                    <span class="cp-btn cp-yes"><svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" /></svg></span>
+                  </span>
+                  <span class="cp-off"></span>
+                  <span class="cp-flash"></span>
+                </div>
+                <span class="cp-shade" data-shade></span>
+                <span class="cp-glare"><i data-glare></i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="su-side">
+        <form class="su-form su-rise" style="--t:3.5s" data-call-form novalidate>
+          <div class="su-row">
+            <label class="sr-only" for="call-phone">Your WhatsApp number</label>
+            <input
+              id="call-phone"
+              class="su-input"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              placeholder="Your WhatsApp number"
+              required
+              data-call-phone
+            />
+            <button class="su-btn" type="submit" data-call-submit>Have Quincy call me</button>
+          </div>
+          <label class="su-ok">
+            <input type="checkbox" required data-call-consent />
+            <span class="su-box" aria-hidden="true"></span>
+            <span>Quincy can call and message me on WhatsApp to set me up.</span>
+          </label>
+          <input type="text" name="website" class="su-hp" tabindex="-1" autocomplete="off" aria-hidden="true" data-call-hp />
+          <p class="su-error" role="alert" data-call-error></p>
+          <p class="su-small">The first 50 people are founding members. Your number is only used for the Quincy beta, and it’s deleted if you ask.</p>
+        </form>
+
+        <div class="su-done" data-call-done hidden tabindex="-1">
+          <p class="su-no" data-call-no></p>
+          <p class="su-done-text" data-call-text></p>
         </div>
       </div>
     </div>
-
-    <form class="su-form su-rise" style="--t:3.4s" data-call-form novalidate>
-      <div class="su-row">
-        <label class="sr-only" for="call-phone">Your WhatsApp number</label>
-        <input
-          id="call-phone"
-          class="su-input"
-          type="tel"
-          inputmode="tel"
-          autocomplete="tel"
-          placeholder="Your WhatsApp number"
-          required
-          data-call-phone
-        />
-        <button class="su-btn" type="submit" data-call-submit>Have Quincy call me</button>
-      </div>
-      <label class="su-ok">
-        <input type="checkbox" required data-call-consent />
-        <span class="su-box" aria-hidden="true"></span>
-        <span>Quincy can call and message me on WhatsApp to set me up.</span>
-      </label>
-      <input type="text" name="website" class="su-hp" tabindex="-1" autocomplete="off" aria-hidden="true" data-call-hp />
-      <p class="su-error" role="alert" data-call-error></p>
-      <p class="su-small">The first 50 people are founding members. Your number is only used for the Quincy beta, and it’s deleted if you ask.</p>
-    </form>
-
-    <div class="su-done" data-call-done hidden tabindex="-1">
-      <p class="su-no" data-call-no></p>
-      <p class="su-done-text" data-call-text></p>
-    </div>
   </div>
 
-  <div class="su-base" data-su-base>
-    <div class="su-sky" aria-hidden="true"></div>
-    <div class="su-sun" aria-hidden="true"></div>
-    <p class="su-word" aria-hidden="true">quincy</p>
-    <footer class="container su-foot">
-      <p><span class="dot" aria-hidden="true"></span>© {year} Quincy</p>
-      <p>
-        <span class="dot" aria-hidden="true"></span>Built in Reading, UK, by
-        <a href={site.founderLinkedIn} rel="noopener" target="_blank">{site.founderName}</a>
-      </p>
-      <p>
-        <span class="dot" aria-hidden="true"></span>
-        {site.quincyLinkedIn ? <a href={site.quincyLinkedIn} rel="noopener" target="_blank">Quincy on LinkedIn</a> : 'Voice-first, in your WhatsApp'}
-      </p>
-    </footer>
+  <!-- ============ 2. the sunrise ============ -->
+  <div class="su-end" data-su-end>
+    <div class="su-end-stage" data-su-end-stage>
+      <canvas class="su-stars su-stars-end" data-stars aria-hidden="true"></canvas>
+      <div class="su-predawn" aria-hidden="true"></div>
+      <div class="su-sky" aria-hidden="true"></div>
+
+      <div class="su-skybox" aria-hidden="true">
+        <div class="su-sunwrap">
+          <div class="su-rays"></div>
+          <div class="su-disc"></div>
+        </div>
+        <div class="su-flare"></div>
+        <p class="su-word su-halo">{letters.map((l) => <span class="l" style={`--i:${l.i}`}>{l.ch}</span>)}</p>
+        <p class="su-word">{letters.map((l) => <span class="l" style={`--i:${l.i}`}>{l.ch}</span>)}</p>
+      </div>
+
+      <div class="su-ground">
+        <div class="su-ground-bg" aria-hidden="true"></div>
+        <div class="su-flare su-flare-ground" aria-hidden="true"></div>
+        <p class="su-word su-mirror" aria-hidden="true">{letters.map((l) => <span class="l" style={`--i:${l.i}`}>{l.ch}</span>)}</p>
+        <footer class="su-foot">
+          <p><span class="dot" aria-hidden="true"></span>© {year} Quincy</p>
+          <p>
+            <span class="dot" aria-hidden="true"></span>Built in Reading, UK, by
+            <a href={site.founderLinkedIn} rel="noopener" target="_blank">{site.founderName}</a>
+          </p>
+          <p>
+            <span class="dot" aria-hidden="true"></span>
+            {site.quincyLinkedIn ? <a href={site.quincyLinkedIn} rel="noopener" target="_blank">Quincy on LinkedIn</a> : 'Voice-first, in your WhatsApp'}
+          </p>
+        </footer>
+      </div>
+
+      <div class="su-horizon" aria-hidden="true"></div>
+      <div class="su-streak" aria-hidden="true"></div>
+    </div>
   </div>
 </section>
 
 <script>
   type Status = { id: string; memberNo: number; founding: boolean; total: number; createdAt: string; invited: boolean };
+  type LenisLike = { velocity?: number; scrollTo: (t: HTMLElement | number, o?: object) => void };
 
   const section = document.querySelector<HTMLElement>('[data-signup]');
   if (section) {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lenis = () => (window as unknown as { lenis?: LenisLike }).lenis;
+    const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const outCubic = (x: number) => 1 - (1 - x) ** 3;
 
-    // ---------- the scene ----------
+    // ---------- scene 1: the call ----------
+    const stage = section.querySelector<HTMLElement>('[data-su-stage]')!;
+    const wrap = section.querySelector<HTMLElement>('[data-cp-wrap]')!;
+    const body = section.querySelector<HTMLElement>('[data-cp-body]')!;
+    const floor = section.querySelector<HTMLElement>('[data-cp-floor]')!;
+    const glow = section.querySelector<HTMLElement>('[data-cp-glow]')!;
+    const glares = Array.from(section.querySelectorAll<HTMLElement>('[data-glare]'));
+    const shades = Array.from(section.querySelectorAll<HTMLElement>('[data-shade]'));
+
+    let t0 = -1; // when the scene started
+    let speed = 1;
+    let spin = 540; // degrees the phone turns on the way in: a fast turn, then a slow half-turn from its back
+    let awake = false;
+    let landAt = 0;
+    let answeredAt = -1;
+    let visible = false;
+    let raf = 0;
+    const pointer = { tx: 0, ty: 0, x: 0, y: 0 };
+    let tilt = 0;
+
+    const frame = (now: number) => {
+      raf = 0;
+      const t = t0 < 0 ? 0 : (now - t0) / 1000;
+      const start = 0.45 * speed;
+      const dur = 3.6 * speed;
+      const e = t0 < 0 ? 0 : clamp((t - start) / dur);
+
+      if (!awake && e >= 0.78) {
+        awake = true;
+        landAt = t;
+        section.classList.add('is-awake');
+      }
+
+      // the way in: drifting down out of the haze, turning, until it faces you
+      const ey = outCubic(e);
+      const er = outCubic(e);
+      let y = (1 - ey) * -0.5 * window.innerHeight;
+      let rx = (1 - ey) * 34;
+      let ry = (1 - er) * spin;
+      let rz = (1 - ey) * -14;
+      const sc = 0.78 + 0.22 * ey;
+
+      // then it floats, and leans towards your cursor
+      const k = awake ? clamp((t - landAt) / 1.8) : 0;
+      pointer.x += (pointer.tx - pointer.x) * 0.05;
+      pointer.y += (pointer.ty - pointer.y) * 0.05;
+      const v = clamp((lenis()?.velocity ?? 0) * 0.4, -9, 9);
+      tilt += (v - tilt) * 0.08;
+      const fy = Math.sin(t * 0.9) * 9 * k;
+      y += fy;
+      rx += (Math.sin(t * 0.7) * 2 - pointer.y * 9) * k + tilt;
+      ry += (Math.sin(t * 0.45) * 6 + pointer.x * 16) * k;
+      rz += Math.sin(t * 0.6) * 1.2 * k;
+
+      // picking up: a small lift
+      if (answeredAt >= 0) {
+        const a = clamp((t - answeredAt) / 0.7);
+        y -= Math.sin(a * Math.PI) * 16;
+        rz += Math.sin(a * Math.PI * 2) * 2.5;
+      }
+
+      body.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      wrap.style.opacity = String(clamp(e / 0.12));
+      wrap.style.filter = e < 0.3 ? `blur(${((1 - e / 0.3) * 12).toFixed(2)}px)` : '';
+      glow.style.transform = `translateY(${y.toFixed(2)}px) rotate(${rz.toFixed(2)}deg)`;
+      floor.style.opacity = String((ey * (0.75 - fy / 40)).toFixed(3));
+      floor.style.transform = `translateX(-50%) scale(${(0.6 + 0.4 * ey - fy / 120).toFixed(3)})`;
+
+      // light: a glare slides across the glass as it turns, and faces turned away go darker
+      const ang = (ry * Math.PI) / 180;
+      const side = Math.sin(ang) ** 2;
+      const gx = (-Math.sin(ang) * 130 + pointer.x * 12).toFixed(1);
+      const gy = (rx * 2.2).toFixed(1);
+      for (const g of glares) {
+        g.style.transform = `translate(${gx}%, ${gy}%) rotate(18deg)`;
+        g.style.opacity = (0.18 + 0.62 * side).toFixed(3);
+      }
+      for (const s of shades) s.style.opacity = (side * 0.5).toFixed(3);
+
+      if (visible || e < 1 || answeredAt >= 0 && t - answeredAt < 0.8) raf = requestAnimationFrame(frame);
+    };
+    const run = () => { if (!raf) raf = requestAnimationFrame(frame); };
+
     const play = (quick = false) => {
       if (section.classList.contains('is-in')) return;
-      if (quick) section.style.setProperty('--speed', '0.3');
+      if (quick) {
+        speed = 0.3;
+        spin = 180;
+        section.style.setProperty('--speed', '0.3');
+      }
       section.classList.add('is-in');
+      if (still) return;
+      t0 = performance.now();
+      run();
     };
+
     if (!still) {
       section.classList.add('is-armed');
       new IntersectionObserver(
         (entries, obs) => {
-          if (entries.some((e) => e.isIntersecting)) { play(); obs.disconnect(); }
+          if (entries.some((en) => en.isIntersecting)) { play(); obs.disconnect(); }
         },
-        { rootMargin: '0px 0px -30% 0px' },
-      ).observe(section);
+        { rootMargin: '0px 0px -35% 0px' },
+      ).observe(stage);
+      new IntersectionObserver(([en]) => {
+        visible = en.isIntersecting;
+        if (visible && t0 >= 0) run();
+      }).observe(stage);
+      window.addEventListener('pointermove', (ev) => {
+        if (ev.pointerType !== 'mouse') return;
+        pointer.tx = clamp((ev.clientX / window.innerWidth - 0.5) * 2, -1, 1);
+        pointer.ty = clamp((ev.clientY / window.innerHeight - 0.5) * 2, -1, 1);
+      }, { passive: true });
     }
 
-    // Sunrise: the further down you scroll, the higher the sun
-    const base = section.querySelector<HTMLElement>('[data-su-base]')!;
+    // ---------- scene 2: the sunrise ----------
+    const end = section.querySelector<HTMLElement>('[data-su-end]')!;
+    const endStage = section.querySelector<HTMLElement>('[data-su-end-stage]')!;
     if (still) {
-      base.style.setProperty('--p', '1');
+      endStage.style.setProperty('--p', '1');
     } else {
       let target = 0;
       let current = 0;
-      let raf = 0;
+      let sraf = 0;
       const measure = () => {
-        const r = base.getBoundingClientRect();
-        const vh = window.innerHeight;
-        target = Math.min(1, Math.max(0, 1 - (r.bottom - vh) / (r.height * 0.9)));
-        if (!raf) raf = requestAnimationFrame(step);
+        const r = end.getBoundingClientRect();
+        const travel = r.height - window.innerHeight;
+        target = travel > 0 ? clamp(-r.top / travel) : 1;
+        if (!sraf) sraf = requestAnimationFrame(step);
       };
       const step = () => {
-        current += (target - current) * 0.09;
-        if (Math.abs(target - current) < 0.001) current = target;
-        base.style.setProperty('--p', current.toFixed(4));
-        raf = current === target ? 0 : requestAnimationFrame(step);
+        current += (target - current) * 0.14;
+        if (Math.abs(target - current) < 0.0005) current = target;
+        endStage.style.setProperty('--p', current.toFixed(4));
+        sraf = current === target ? 0 : requestAnimationFrame(step);
       };
       window.addEventListener('scroll', measure, { passive: true });
       window.addEventListener('resize', measure);
@@ -164,6 +328,10 @@ const line2 = 'Quincy calls first.'.split(' ');
     const answer = () => {
       if (section.classList.contains('is-answered')) return;
       section.classList.add('is-answered');
+      if (t0 >= 0) {
+        answeredAt = (performance.now() - t0) / 1000;
+        run();
+      }
       let s = 0;
       cpSub.textContent = '0:00';
       timer = window.setInterval(() => {
@@ -230,16 +398,24 @@ const line2 = 'Quincy calls first.'.split(' ');
       }
     });
 
-    // Every "Join the beta" button scrolls here; the scene plays faster so the form is ready
+    // Every "Join the beta" button glides here; the scene plays faster so the form is ready
+    const sideBySide = window.matchMedia('(min-width: 1080px)');
     document.querySelectorAll<HTMLAnchorElement>('[data-join]').forEach((a) =>
       a.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         play(true);
-        const lenis = (window as unknown as { lenis?: { scrollTo: (t: HTMLElement, o?: object) => void } }).lenis;
-        if (lenis) lenis.scrollTo(form, { offset: -(window.innerHeight - form.offsetHeight) / 2, duration: 1.8 });
-        else form.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
-        if (!form.hidden) setTimeout(() => phone.focus({ preventScroll: true }), still ? 0 : 1500);
+        const l = lenis();
+        if (sideBySide.matches) {
+          // the whole scene fits on screen: frame it
+          if (l) l.scrollTo(stage, { offset: Math.min(0, (stage.offsetHeight - window.innerHeight) / 2), duration: 1.8 });
+          else stage.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+        } else {
+          const f = form.hidden ? done : form;
+          if (l) l.scrollTo(f, { offset: -(window.innerHeight - f.offsetHeight) / 2, duration: 1.8 });
+          else f.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+        }
+        if (!form.hidden) setTimeout(() => phone.focus({ preventScroll: true }), still ? 0 : 1600);
       }),
     );
 
@@ -258,6 +434,7 @@ const line2 = 'Quincy calls first.'.split(' ');
 
 <style>
   .su {
+    --ink-night: #0b0a14;
     --dawn-1: #f7e5d3;
     --dawn-2: #f3c29f;
     --dawn-3: #e8956a;
@@ -266,94 +443,261 @@ const line2 = 'Quincy calls first.'.split(' ');
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     isolation: isolate;
-    overflow: hidden;
-    margin-inline: 0.75rem;
-    border-radius: 1.75rem 1.75rem 0 0;
+    overflow: clip;
     color: #fff;
-    background: #0b0a14;
+    background: var(--ink-night);
   }
   .su :global(:focus-visible) { outline-color: #fff; }
-  .su-stars { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -3; opacity: 0.75; transition: opacity 2.4s ease; }
+  .su-stars { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
-  .su-inner {
+  /* ================= scene 1: the call ================= */
+  .su-stage {
     position: relative;
-    display: flex;
-    flex-direction: column;
+    isolation: isolate;
+    min-height: 100svh;
+    display: grid;
     align-items: center;
+    padding: clamp(5rem, 4rem + 4vw, 7rem) clamp(1.25rem, 4vw, 4.5rem) clamp(3rem, 2rem + 3vw, 5rem);
+  }
+  .su-stage > .su-stars { opacity: 0.8; transition: opacity 2.4s ease; }
+  .su-haze { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .su-haze i {
+    position: absolute;
+    width: 75vmax;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(198, 177, 200, 0.16), rgba(198, 177, 200, 0) 62%);
+  }
+  .su-haze i:first-child { left: -25vmax; top: -10vmax; animation: suhaze 28s ease-in-out infinite alternate; }
+  .su-haze i:last-child {
+    right: -30vmax;
+    bottom: -25vmax;
+    background: radial-gradient(circle, rgba(232, 149, 106, 0.13), rgba(232, 149, 106, 0) 62%);
+    animation: suhaze 34s ease-in-out -9s infinite alternate-reverse;
+  }
+  @keyframes suhaze { to { transform: translate(14vmax, 8vmax) scale(1.15); } }
+
+  .su-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    gap: clamp(2.5rem, 2rem + 2vw, 3.5rem);
     text-align: center;
-    padding-block: clamp(5.5rem, 4rem + 6vw, 9rem) clamp(2rem, 1.5rem + 2vw, 3rem);
   }
   .su-title {
-    font-size: clamp(1.75rem, 1.15rem + 2vw, 2.85rem);
-    line-height: 1.12;
-    letter-spacing: -0.022em;
+    max-width: 20ch;
+    font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
     font-variation-settings: 'opsz' 48;
     color: #fff;
+    text-wrap: balance;
   }
-  .su-l2 { color: var(--dawn-1); }
+  .su-l1, .su-l2 { display: block; }
+  .su-l2 { margin-top: 0.3em; color: var(--dawn-1); }
   .su-title .w { display: inline-block; }
+  .su-side { width: min(100%, 27rem); text-align: left; }
+
+  @media (min-width: 1080px) {
+    /* the phone stands in the middle like a monument; the words lean in from either side */
+    .su-grid {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(3rem, 5vw, 6.5rem);
+      text-align: left;
+    }
+    .su-title { justify-self: end; text-align: right; max-width: 11.5ch; }
+    .su-side { justify-self: start; }
+  }
 
   /* ---------- the phone ---------- */
-  .cp-wrap { position: relative; margin-top: clamp(2.75rem, 2rem + 2.5vw, 4rem); }
+  .cp-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    will-change: opacity, filter;
+  }
   .su-bloom {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: min(70rem, 190vw);
+    width: min(80rem, 200vw);
     aspect-ratio: 1;
-    z-index: -1;
+    z-index: -2;
     translate: -50% -50%;
     pointer-events: none;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(247, 229, 211, 0.55) 0%, rgba(243, 194, 159, 0.3) 13%, rgba(232, 149, 106, 0.13) 28%, rgba(198, 177, 200, 0.05) 44%, transparent 62%);
+    background: radial-gradient(circle, rgba(247, 229, 211, 0.55) 0%, rgba(243, 194, 159, 0.34) 12%, rgba(232, 149, 106, 0.16) 26%, rgba(198, 177, 200, 0.07) 42%, transparent 60%);
   }
-  .cp {
-    position: relative;
-    width: clamp(13rem, 11rem + 6vw, 16.5rem);
-    aspect-ratio: 9 / 18.5;
-    padding: 0.55rem;
-    border-radius: 2.6rem;
-    background: #17161f;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 30px 80px -20px rgba(0, 0, 0, 0.8);
+  .su-waves { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .su-waves i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 120%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    border: 1px solid rgba(247, 229, 211, 0.28);
+    box-shadow: 0 0 40px rgba(243, 194, 159, 0.14), inset 0 0 40px rgba(243, 194, 159, 0.1);
+    opacity: 0;
   }
-  .cp::after {
+  .cp-glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(clamp(26rem, 68svh, 40rem) * 9 / 18.5);
+    height: clamp(26rem, 68svh, 40rem);
+    z-index: -1;
+    translate: -50% -50%;
+    border-radius: calc(clamp(26rem, 68svh, 40rem) * 9 / 18.5 * 0.165);
+    box-shadow: 0 0 40px 4px rgba(247, 222, 200, 0.42), 0 0 90px 14px rgba(232, 149, 106, 0.2);
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* the wide spill is a gradient: very large shadow blurs get clamped on high-density screens and show hard edges */
+  .cp-glow::before {
     content: '';
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    box-shadow: 0 0 50px 4px rgba(243, 194, 159, 0.45), 0 0 140px 30px rgba(232, 149, 106, 0.22);
+    inset: -45% -110%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(232, 149, 106, 0.2), rgba(198, 177, 200, 0.08) 55%, transparent);
   }
+  .su:not(.is-armed) .cp-glow { opacity: 1; }
+  .su.is-awake .cp-glow { opacity: 1; transition: opacity 1.6s ease; }
+  .cp-floor {
+    position: absolute;
+    left: 50%;
+    bottom: -9%;
+    width: 120%;
+    height: 12%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(243, 194, 159, 0.42), rgba(232, 149, 106, 0.12) 55%, transparent);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .cp-stage {
+    --ph: clamp(26rem, 68svh, 40rem);
+    --pw: calc(var(--ph) * 9 / 18.5);
+    --T: calc(var(--pw) * 0.072);
+    --r: calc(var(--pw) * 0.165);
+    position: relative;
+    width: var(--pw);
+    height: var(--ph);
+    perspective: calc(var(--ph) * 3.2);
+  }
+  .cp-body, .cp-rig { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .cp-body { will-change: transform; }
+
+  /* the frame: thin slices stacked front to back */
+  .cp-slice {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--r);
+    transform: translateZ(calc((var(--k) - 0.5) * (var(--T) - 2px)));
+    background: linear-gradient(118deg, hsl(32 26% calc(60% + var(--l) * 24%)) 0%, hsl(28 14% calc(36% + var(--l) * 18%)) 40%, hsl(285 10% calc(13% + var(--l) * 9%)) 100%);
+  }
+
+  .cp, .cp-back {
+    position: absolute;
+    inset: 1px;
+    overflow: hidden;
+    border-radius: var(--r);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .cp {
+    container-type: size;
+    padding: calc(var(--pw) * 0.033);
+    background: #121118;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    transform: translateZ(calc(var(--T) / 2));
+  }
+  .cp-back {
+    container-type: size;
+    transform: rotateY(180deg) translateZ(calc(var(--T) / 2));
+    background:
+      radial-gradient(120% 70% at 28% 18%, rgba(255, 250, 245, 0.9) 0%, rgba(255, 250, 245, 0) 60%),
+      linear-gradient(160deg, #ece0ea 0%, #f4d9c8 42%, #e7c9d0 68%, #cdbcd8 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), inset 0 0 50px rgba(255, 255, 255, 0.3);
+  }
+  .cp-plateau {
+    position: absolute;
+    top: 3.4%;
+    left: 5%;
+    right: 5%;
+    height: 11%;
+    display: flex;
+    align-items: center;
+    gap: 5cqw;
+    padding-inline: 5cqw;
+    border-radius: 9cqw;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.22));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(90, 60, 90, 0.14);
+  }
+  .cp-lens {
+    width: 17cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 34%, #6b6a80 0%, #22212c 40%, #07070b 70%);
+    box-shadow: 0 0 0 1.5cqw rgba(255, 255, 255, 0.75), 0 0 0 2.2cqw rgba(140, 110, 130, 0.25);
+  }
+  .cp-flashdot { width: 4cqw; aspect-ratio: 1; margin-left: auto; border-radius: 50%; background: #fff6e8; box-shadow: 0 0 0 1cqw rgba(255, 255, 255, 0.5); }
+  .cp-logo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -55%;
+    font: italic 520 30cqw/1 var(--serif);
+    color: rgba(120, 92, 120, 0.22);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 -1px 0 rgba(90, 60, 90, 0.18);
+  }
+  .cp-shade { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: #05050a; opacity: 0; }
+  .cp-glare { position: absolute; inset: 0; z-index: 6; overflow: hidden; border-radius: inherit; pointer-events: none; }
+  .cp-glare i {
+    position: absolute;
+    top: -40%;
+    left: 30%;
+    width: 45%;
+    height: 180%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.22) 45%, rgba(255, 255, 255, 0.38) 50%, rgba(255, 255, 255, 0.2) 56%, rgba(255, 255, 255, 0));
+    opacity: 0.2;
+    mix-blend-mode: screen;
+  }
+
   .cp-screen {
     position: relative;
     isolation: isolate;
     overflow: hidden;
     height: 100%;
-    border-radius: 2.1rem;
+    border-radius: calc(var(--r) - var(--pw) * 0.033);
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 2.6rem 1rem 2rem;
+    padding: 15.5cqw 6cqw 12cqw;
     color: #231a29;
     background: linear-gradient(180deg, #c7d2ee 0%, #f5d2c2 55%, #f7e5d3 100%);
   }
   .cp-screen .clouds { opacity: 0.9; }
   .cp-off, .cp-flash { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-  .cp-off { background: #07070c; opacity: 0; }
+  .cp-off { background: radial-gradient(130% 90% at 20% 0%, #1a1924 0%, #07070b 55%); opacity: 0; }
   .cp-flash { background: #fff; opacity: 0; }
-  .cp-top { font: 500 0.78rem/1 var(--system); color: rgba(35, 26, 41, 0.6); }
+  .cp-top { font: 500 4.6cqw/1 var(--system); color: rgba(35, 26, 41, 0.6); }
   .cp-avatar {
     position: relative;
     display: grid;
     place-items: center;
-    width: 5.2rem;
-    height: 5.2rem;
-    margin-top: 2.2rem;
+    width: 31cqw;
+    height: 31cqw;
+    margin-top: 13cqw;
     border-radius: 50%;
     background: #231a29;
     color: #fff;
-    font: italic 520 2.9rem/1 var(--serif);
-    padding-bottom: 0.4rem;
+    font: italic 520 17.5cqw/1 var(--serif);
+    padding-bottom: 2.4cqw;
   }
   .cp-ring {
     position: absolute;
@@ -362,68 +706,57 @@ const line2 = 'Quincy calls first.'.split(' ');
     border: 1.5px solid rgba(35, 26, 41, 0.35);
     opacity: 0;
   }
-  .cp-name { margin-top: 1.1rem; font: 600 1.45rem/1.1 var(--system); letter-spacing: -0.01em; }
-  .cp-sub { margin-top: 0.35rem; font: 400 0.9rem/1 var(--system); color: rgba(35, 26, 41, 0.6); }
-  .cp-actions { margin-top: auto; display: flex; gap: 3.2rem; }
-  .cp-btn { display: grid; place-items: center; width: 3.3rem; height: 3.3rem; border-radius: 50%; }
-  .cp-btn svg { width: 1.5rem; height: 1.5rem; fill: #fff; }
+  .cp-name { margin-top: 6.6cqw; font: 600 8.6cqw/1.1 var(--system); letter-spacing: -0.01em; }
+  .cp-sub { margin-top: 2.1cqw; font: 400 5.4cqw/1 var(--system); color: rgba(35, 26, 41, 0.6); }
+  .cp-actions { margin-top: auto; display: flex; gap: 19cqw; }
+  .cp-btn { display: grid; place-items: center; width: 20cqw; height: 20cqw; border-radius: 50%; }
+  .cp-btn svg { width: 9cqw; height: 9cqw; fill: #fff; }
   .cp-no { background: #ea4a3d; }
   .cp-yes { background: #25b95f; }
 
-  /* Ringing: on straight away without JS, after the phone wakes with it */
-  .su:not(.is-armed) .cp,
-  .su.is-in .cp { animation: cpbuzz 2.4s ease-in-out calc(3.3s * var(--speed)) infinite; }
+  /* Ringing: on straight away without JS; once the phone wakes with it */
+  .su:not(.is-armed) .cp-rig,
+  .su.is-awake .cp-rig { animation: cpbuzz 2.4s ease-in-out calc(1s * var(--speed)) infinite; }
   .su:not(.is-armed) .cp-ring,
-  .su.is-in .cp-ring { animation: cpring 2.4s ease-out calc(3.2s * var(--speed)) infinite; }
+  .su.is-awake .cp-ring { animation: cpring 2.4s ease-out calc(0.9s * var(--speed)) infinite; }
   .su:not(.is-armed) .cp-ring + .cp-ring,
-  .su.is-in .cp-ring + .cp-ring { animation-delay: calc(3.2s * var(--speed) + 1.2s); }
+  .su.is-awake .cp-ring + .cp-ring { animation-delay: calc(0.9s * var(--speed) + 1.2s); }
   .su:not(.is-armed) .cp-yes,
-  .su.is-in .cp-yes { animation: cpnudge 2.4s ease-in-out calc(3.3s * var(--speed)) infinite; }
-  .su.is-answered .cp,
+  .su.is-awake .cp-yes { animation: cpnudge 2.4s ease-in-out calc(1s * var(--speed)) infinite; }
+  .su:not(.is-armed) .su-waves i,
+  .su.is-awake .su-waves i { animation: suwave 4.8s cubic-bezier(0.2, 0.6, 0.3, 1) calc(0.9s * var(--speed)) infinite; }
+  .su:not(.is-armed) .su-waves i:nth-child(2),
+  .su.is-awake .su-waves i:nth-child(2) { animation-delay: calc(0.9s * var(--speed) + 1.6s); }
+  .su:not(.is-armed) .su-waves i:nth-child(3),
+  .su.is-awake .su-waves i:nth-child(3) { animation-delay: calc(0.9s * var(--speed) + 3.2s); }
+
+  .su.is-answered .cp-rig,
   .su.is-answered .cp-yes { animation: none; }
   .su.is-answered .cp-ring { animation: none; opacity: 0; }
-  .su.is-answered .cp-yes { opacity: 0; transform: scale(0.6); transition: opacity 0.4s ease, transform 0.4s ease; }
+  .su.is-answered .su-waves i { animation-duration: 9s; }
   .su.is-answered .cp-actions { gap: 0; }
-  .su.is-answered .cp-yes { width: 0; margin: 0; transition: opacity 0.4s ease, transform 0.4s ease, width 0.5s ease 0.3s; }
+  .su.is-answered .cp-yes { opacity: 0; transform: scale(0.6); width: 0; margin: 0; transition: opacity 0.4s ease, transform 0.4s ease, width 0.5s ease 0.3s; }
   .su.is-answered .cp-sub { font-variant-numeric: tabular-nums; color: #231a29; }
   @keyframes cpring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
   @keyframes cpnudge { 0%, 70%, 100% { transform: none; } 78% { transform: translateY(-4px) rotate(-8deg); } 86% { transform: translateY(0) rotate(6deg); } }
   @keyframes cpbuzz { 0%, 8%, 100% { transform: none; } 2% { transform: translateX(-2px) rotate(-0.6deg); } 4% { transform: translateX(2px) rotate(0.6deg); } 6% { transform: translateX(-1px); } }
+  @keyframes suwave { 0% { opacity: 0; transform: scale(0.45); } 12% { opacity: 0.9; } 100% { opacity: 0; transform: scale(2.7); } }
 
   /* ---------- the entrance ---------- */
-  .su.is-armed .su-stars { opacity: 0; }
+  .su.is-armed .su-stage > .su-stars { opacity: 0; }
   .su.is-armed .su-title .w { opacity: 0; filter: blur(10px); transform: translateY(0.35em); }
-  .su.is-armed .cp-wrap { opacity: 0; transform: translateY(44px) scale(0.94); }
-  .su.is-armed .cp::after { opacity: 0; }
-  .su.is-armed .su-bloom { opacity: 0; scale: 0.25; }
+  .su.is-armed .cp-wrap { opacity: 0; }
+  .su.is-armed .su-bloom { opacity: 0; scale: 0.2; }
   .su.is-armed .cp-off { opacity: 1; }
   .su.is-armed .cp-in { opacity: 0; transform: translateY(10px); }
   .su.is-armed .su-rise { opacity: 0; transform: translateY(24px); }
 
-  .su.is-in .su-stars { opacity: 0.75; }
+  .su.is-in .su-stage > .su-stars { opacity: 0.8; }
   .su.is-in .su-title .w {
     opacity: 1;
     filter: none;
     transform: none;
     transition: opacity 0.9s ease, filter 1.1s ease, transform 1.2s var(--ease);
-    transition-delay: calc(var(--t) * var(--speed));
-  }
-  .su.is-in .cp-wrap {
-    opacity: 1;
-    transform: none;
-    transition: opacity 1.2s ease, transform 1.6s var(--ease);
-    transition-delay: calc(1.75s * var(--speed));
-  }
-  /* the screen switches on: a white flash, then the call */
-  .su.is-in .cp-off { opacity: 0; transition: opacity 0.5s ease calc(2.45s * var(--speed)); }
-  .su.is-in .cp-flash { animation: cpflash 0.9s ease-out calc(2.45s * var(--speed)) both; }
-  @keyframes cpflash { 0% { opacity: 0; } 18% { opacity: 0.85; } 100% { opacity: 0; } }
-  .su.is-in .cp::after { opacity: 1; transition: opacity 1.4s ease calc(2.5s * var(--speed)); }
-  .su.is-in .su-bloom { opacity: 1; scale: 1; transition: opacity 2s ease calc(2.5s * var(--speed)), scale 2.6s var(--ease) calc(2.5s * var(--speed)); }
-  .su.is-in .cp-in {
-    opacity: 1;
-    transform: none;
-    transition: opacity 0.6s ease, transform 0.8s var(--ease);
     transition-delay: calc(var(--t) * var(--speed));
   }
   .su.is-in .su-rise {
@@ -432,47 +765,56 @@ const line2 = 'Quincy calls first.'.split(' ');
     transition: opacity 0.9s ease, transform 1.1s var(--ease);
     transition-delay: calc(var(--t) * var(--speed));
   }
+  /* the screen switches on: a white flash, then the call */
+  .su.is-awake .cp-off { opacity: 0; transition: opacity 0.6s ease; }
+  .su.is-awake .cp-flash { animation: cpflash 1s ease-out both; }
+  @keyframes cpflash { 0% { opacity: 0; } 16% { opacity: 0.9; } 100% { opacity: 0; } }
+  .su.is-awake .su-bloom { opacity: 1; scale: 1; transition: opacity 2.2s ease, scale 3s var(--ease); }
+  .su.is-awake .cp-in {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.6s ease, transform 0.8s var(--ease);
+    transition-delay: calc(var(--t) * var(--speed));
+  }
 
   /* ---------- the form ---------- */
-  .su-form { width: min(100%, 31rem); margin-top: clamp(2.75rem, 2rem + 2vw, 3.75rem); }
   .su-form[hidden] { display: none; }
-  .su-row { display: flex; gap: 0.5rem; }
+  .su-row { display: flex; flex-direction: column; gap: 0.6rem; }
   .su-input {
-    flex: 1;
-    min-width: 0;
-    height: 3.4rem;
-    padding: 0 1.1rem;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 0.85rem;
+    width: 100%;
+    height: 3.6rem;
+    padding: 0 1.15rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 0.9rem;
     background: rgba(255, 255, 255, 0.06);
     color: #fff;
-    font: 500 1.05rem var(--sans);
+    font: 500 1.1rem var(--sans);
     letter-spacing: 0.01em;
+    backdrop-filter: blur(8px);
   }
   .su-input::placeholder { color: rgba(255, 255, 255, 0.45); }
   .su-input:focus { outline: none; border-color: var(--dawn-2); background: rgba(255, 255, 255, 0.09); }
   .su-btn {
-    flex: none;
-    height: 3.4rem;
+    width: 100%;
+    height: 3.6rem;
     padding: 0 1.3rem;
     border: 0;
-    border-radius: 0.85rem;
+    border-radius: 0.9rem;
     background: linear-gradient(180deg, var(--dawn-1), var(--dawn-2));
     color: #231a29;
-    font: 650 1rem var(--sans);
+    font: 650 1.05rem var(--sans);
     cursor: pointer;
-    box-shadow: 0 10px 30px -12px rgba(243, 194, 159, 0.7);
+    box-shadow: 0 12px 34px -12px rgba(243, 194, 159, 0.75);
     transition: transform 200ms ease, box-shadow 200ms ease;
   }
-  .su-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 34px -12px rgba(243, 194, 159, 0.85); }
+  .su-btn:hover { transform: translateY(-1px); box-shadow: 0 16px 40px -12px rgba(243, 194, 159, 0.9); }
   .su-btn:disabled { opacity: 0.7; cursor: wait; transform: none; }
   .su-ok {
     position: relative;
     display: flex;
     align-items: flex-start;
     gap: 0.7rem;
-    margin-top: 1rem;
-    text-align: left;
+    margin-top: 1.1rem;
     font-size: 0.98rem;
     line-height: 1.4;
     color: rgba(255, 255, 255, 0.82);
@@ -494,10 +836,10 @@ const line2 = 'Quincy calls first.'.split(' ');
   }
   .su-ok input:focus-visible + .su-box { outline: 2px solid #fff; outline-offset: 2px; }
   .su-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-  .su-error { min-height: 1.4em; margin-top: 0.75rem; text-align: left; font-size: 0.95rem; color: #ffb59a; }
-  .su-small { margin-top: 0.25rem; text-align: left; font-size: 0.85rem; line-height: 1.45; color: rgba(255, 255, 255, 0.5); }
+  .su-error { min-height: 1.4em; margin-top: 0.75rem; font-size: 0.95rem; color: #ffb59a; }
+  .su-small { margin-top: 0.25rem; font-size: 0.85rem; line-height: 1.45; color: rgba(255, 255, 255, 0.5); }
 
-  .su-done { margin-top: clamp(2.75rem, 2rem + 2vw, 3.75rem); max-width: 30rem; outline: none; animation: sudone 0.9s var(--ease) both; }
+  .su-done { outline: none; animation: sudone 0.9s var(--ease) both; }
   .su-done[hidden] { display: none; }
   @keyframes sudone { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } }
   .su-no {
@@ -505,74 +847,229 @@ const line2 = 'Quincy calls first.'.split(' ');
     font-style: italic;
     font-weight: 480;
     font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.8rem);
+    line-height: 1.1;
     letter-spacing: -0.02em;
     color: var(--dawn-1);
+    text-wrap: balance;
   }
   .su-done-text { margin-top: 0.75rem; font-size: 1.1rem; line-height: 1.5; color: rgba(255, 255, 255, 0.78); }
 
-  /* ---------- sunrise ---------- */
-  .su-base {
-    --p: 0;
+  @media (max-width: 1079px) {
+    .su-side { text-align: left; }
+  }
+  @media (max-width: 640px) {
+    .cp-stage { --ph: clamp(22rem, 56svh, 30rem); }
+    .cp-glow {
+      width: calc(clamp(22rem, 56svh, 30rem) * 9 / 18.5);
+      height: clamp(22rem, 56svh, 30rem);
+      border-radius: calc(clamp(22rem, 56svh, 30rem) * 9 / 18.5 * 0.165);
+    }
+  }
+
+  /* ================= scene 2: the sunrise ================= */
+  .su-end { position: relative; }
+  .su.is-armed .su-end { height: 260vh; }
+  .su-end-stage {
+    --p: 1;
+    --S: min(64vw, 66svh);
+    --horizon: 79%;
     position: relative;
+    height: 100svh;
+    min-height: 32rem;
+    overflow: hidden;
     isolation: isolate;
-    margin-top: clamp(4rem, 2rem + 8vw, 9rem);
+  }
+  .su.is-armed .su-end-stage { position: sticky; top: 0; }
+
+  .su-stars-end { opacity: calc(1 - clamp(0, (var(--p) - 0.22) / 0.45, 1)); }
+  .su-predawn {
+    position: absolute;
+    inset: 0 0 calc(100% - var(--horizon)) 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(ellipse 70% 55% at 50% 100%, rgba(130, 96, 170, 0.6), rgba(70, 52, 110, 0.25) 45%, transparent 75%);
+    opacity: clamp(0, var(--p) / 0.22, 1);
   }
   .su-sky {
     position: absolute;
-    inset: -70% 0 0;
-    z-index: -2;
+    inset: 0 0 calc(100% - var(--horizon)) 0;
+    z-index: 1;
     pointer-events: none;
-    background: linear-gradient(to top, #f7e5d3 0%, #f3c29f 22%, #e3a99e 40%, #b597b8 58%, rgba(74, 56, 99, 0.6) 78%, rgba(11, 10, 20, 0) 100%);
-    opacity: var(--p);
+    background: linear-gradient(to top, #fde9d3 0%, #f8cca7 12%, #e9a898 28%, #bd8ca8 46%, #74609a 66%, #2c2446 86%, #151129 100%);
+    opacity: clamp(0, (var(--p) - 0.16) / 0.5, 1);
   }
-  .su-sun {
+
+  /* everything above the horizon; it hides whatever hasn't risen yet */
+  .su-skybox {
+    position: absolute;
+    inset: 0 0 calc(100% - var(--horizon)) 0;
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .su-sunwrap {
+    --sp: clamp(0, (var(--p) - 0.04) / 0.6, 1);
+    --se: calc(1 - (1 - var(--sp)) * (1 - var(--sp)) * (1 - var(--sp)));
     position: absolute;
     left: 50%;
-    bottom: 0;
-    z-index: -1;
-    width: min(64rem, 150vw);
-    aspect-ratio: 1;
-    pointer-events: none;
-    border-radius: 50%;
-    background: radial-gradient(circle, #fffaf2 0%, #ffe6cc 14%, rgba(255, 214, 178, 0.75) 26%, rgba(243, 194, 159, 0.3) 44%, rgba(243, 194, 159, 0) 66%);
-    transform: translate(-50%, calc(62% - var(--p) * 30%)) scale(calc(0.7 + var(--p) * 0.3));
-    opacity: calc(0.15 + var(--p) * 0.85);
+    top: 100%;
+    width: 0;
+    height: 0;
+    transform: translateY(calc((0.42 - 0.98 * var(--se)) * var(--S)));
   }
+  .su-disc, .su-rays {
+    position: absolute;
+    left: 0;
+    top: 0;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+  }
+  .su-disc {
+    width: var(--S);
+    background: radial-gradient(circle, #fffdf8 0%, #fff4e4 8%, rgba(255, 230, 204, 0.9) 15%, rgba(250, 204, 166, 0.5) 30%, rgba(243, 180, 150, 0.18) 48%, transparent 68%);
+    scale: calc(0.85 + 0.3 * var(--se));
+  }
+  .su-rays {
+    width: calc(var(--S) * 4.2);
+    background:
+      repeating-conic-gradient(from 0deg, rgba(255, 238, 218, 0) 0deg, rgba(255, 238, 218, 0.11) 3deg, rgba(255, 238, 218, 0) 6deg, rgba(255, 238, 218, 0) 11deg),
+      repeating-conic-gradient(from 4deg, rgba(255, 226, 200, 0) 0deg, rgba(255, 226, 200, 0.09) 4.5deg, rgba(255, 226, 200, 0) 9deg, rgba(255, 226, 200, 0) 17deg),
+      repeating-conic-gradient(from 9deg, rgba(255, 248, 238, 0) 0deg, rgba(255, 248, 238, 0.08) 1.5deg, rgba(255, 248, 238, 0) 3deg, rgba(255, 248, 238, 0) 23deg);
+    -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 17%, transparent 46%);
+    mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 17%, transparent 46%);
+    mix-blend-mode: screen;
+    opacity: calc(clamp(0, (var(--p) - 0.12) / 0.35, 1) * 0.95);
+    scale: calc(0.55 + 0.6 * var(--se));
+    animation: surays 140s linear infinite;
+  }
+  @keyframes surays { to { rotate: 360deg; } }
+
+  /* the word: as wide as the screen, standing on the horizon */
   .su-word {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
     margin: 0;
-    padding-top: 0.12em;
     text-align: center;
-    font: italic 520 clamp(6.5rem, 2rem + 21vw, 21rem)/0.92 var(--serif);
+    white-space: nowrap;
+    font: italic 520 34.5vw/1 var(--serif);
     font-variation-settings: 'opsz' 72;
     letter-spacing: -0.045em;
-    color: #231a29;
-    transform: translateY(calc((1 - var(--p)) * 18%));
+    color: #1f1726;
     user-select: none;
+    pointer-events: none;
   }
+  .su-word .l {
+    --lp: clamp(0, (var(--p) - 0.3 - var(--i) * 0.07) / 0.3, 1);
+    --le: calc(1 - (1 - var(--lp)) * (1 - var(--lp)) * (1 - var(--lp)));
+    display: inline-block;
+    transform: translateY(calc((1 - var(--le)) * 125%));
+    filter: blur(calc((1 - var(--le)) * 10px));
+  }
+  /* light leaking round the letters from the sun behind */
+  .su-halo {
+    color: #ffd8b5;
+    filter: blur(1.6vw);
+    opacity: calc(clamp(0, (var(--p) - 0.32) / 0.3, 1) * 0.95);
+  }
+  .su-halo .l { filter: none; }
+
+  /* below the horizon: still water, the light and the word reflected */
+  .su-ground {
+    position: absolute;
+    inset: var(--horizon) 0 0 0;
+    z-index: 2;
+    overflow: hidden;
+  }
+  .su-ground-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 45% 60% at 50% 0%, rgba(255, 246, 232, 0.9), rgba(255, 246, 232, 0) 70%),
+      linear-gradient(to bottom, #f6d6bf 0%, #d6a597 22%, #9a7a98 52%, #4a3b60 82%, #2a2240 100%);
+    opacity: clamp(0, (var(--p) - 0.2) / 0.5, 1);
+  }
+  .su-mirror {
+    top: 0;
+    bottom: auto;
+    transform: scaleY(-1);
+    color: #3a2b45;
+    opacity: 0.32;
+    filter: blur(2.5px);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 45%);
+    mask-image: linear-gradient(to top, #000 0%, transparent 45%);
+  }
+  .su-mirror .l { filter: none; }
+
+  .su-horizon {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--horizon);
+    z-index: 3;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 240, 224, 0.8) 25%, #fff 50%, rgba(255, 240, 224, 0.8) 75%, transparent);
+    box-shadow: 0 0 22px 3px rgba(255, 214, 178, 0.55);
+    opacity: calc(clamp(0, var(--p) / 0.16, 1) * (1 - clamp(0, (var(--p) - 0.75) / 0.25, 1) * 0.55));
+    transform: scaleX(calc(0.15 + 0.85 * clamp(0, var(--p) / 0.2, 1)));
+  }
+  /* the moment the sun breaks: a flat streak of light along the horizon */
+  .su-streak {
+    position: absolute;
+    left: 50%;
+    top: var(--horizon);
+    z-index: 3;
+    width: 170vw;
+    height: 7rem;
+    translate: -50% -50%;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 252, 246, 0.95), rgba(255, 228, 204, 0.5) 30%, rgba(255, 210, 180, 0.12) 60%, transparent);
+    scale: 1 0.22;
+    opacity: max(0, 1 - max(var(--p) - 0.2, 0.2 - var(--p)) / 0.13);
+  }
+  /* the arrival: the sky behind the word goes white-hot, then settles into morning */
+  .su-flare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 95% 120% at 50% 100%, #fff 0%, #fff8ef 25%, rgba(255, 236, 216, 0.75) 50%, rgba(255, 226, 200, 0) 85%);
+    opacity: calc(max(0, 1 - max(var(--p) - 0.64, 0.64 - var(--p)) / 0.12) * 0.95);
+  }
+  .su-flare-ground { background: radial-gradient(ellipse 95% 140% at 50% 0%, #fff 0%, #fff4e8 30%, rgba(255, 230, 210, 0) 80%); }
+
   .su-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
-    padding-block: 1.25rem 2rem;
+    padding: 1.25rem clamp(1.25rem, 4vw, 4.5rem) clamp(1.25rem, 2vw, 1.75rem);
     font-size: 0.85rem;
-    color: rgba(35, 26, 41, 0.75);
+    color: rgba(255, 255, 255, 0.78);
+    opacity: clamp(0, (var(--p) - 0.82) / 0.14, 1);
   }
+  .su-foot:focus-within { opacity: 1; }
   .su-foot p { display: flex; align-items: center; gap: 0.5rem; }
   .su-foot p:nth-child(2) { justify-content: center; }
   .su-foot p:nth-child(3) { justify-content: flex-end; }
-  .su-foot a { color: #231a29; font-weight: 600; }
-  .su-foot .dot { flex: none; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: #231a29; }
-  .su-foot :global(:focus-visible) { outline-color: #231a29; }
+  .su-foot a { color: #fff; font-weight: 600; }
+  .su-foot .dot { flex: none; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor; }
 
-  @media (max-width: 640px) {
-    .su-row { flex-direction: column; }
-    .su-input { flex: none; width: 100%; }
-    .su-btn { width: 100%; }
-    .su-foot { grid-template-columns: minmax(0, 1fr); padding-top: 1rem; }
+  @media (max-width: 760px) {
+    .su.is-armed .su-end { height: 220vh; }
+    .su-end-stage { --horizon: 70%; --S: min(92vw, 52svh); }
+    .su-foot { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
     .su-foot p:nth-child(n) { justify-content: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cp, .cp-yes, .cp-ring, .su-done { animation: none !important; }
-    .cp-ring { display: none; }
+    .cp-rig, .cp-yes, .cp-ring, .su-done, .su-waves i, .su-haze i, .su-rays { animation: none !important; }
+    .cp-ring, .su-waves { display: none; }
   }
 </style>

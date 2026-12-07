@@ -929,9 +929,8 @@ const faqs = [
         });
       }
 
-      // Night sky: a slow starfield
-      const canvas = document.querySelector<HTMLCanvasElement>('[data-stars]');
-      if (canvas) {
+      // Night sky: a slow starfield (one per dark stage)
+      document.querySelectorAll<HTMLCanvasElement>('[data-stars]').forEach((canvas) => {
         const ctx = canvas.getContext('2d')!;
         let stars: { x: number; y: number; r: number; p: number; s: number }[] = [];
         let w = 0;
@@ -957,11 +956,11 @@ const faqs = [
 
         const draw = (time: number) => {
           ctx.clearRect(0, 0, w, h);
+          ctx.fillStyle = '#fff';
           for (const st of stars) {
             ctx.globalAlpha = reduce ? 0.8 : 0.45 + 0.45 * Math.sin(st.p + (time / 1000) * st.s);
             ctx.beginPath();
             ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-            ctx.fillStyle = '#fff';
             ctx.fill();
           }
           if (running && !reduce) requestAnimationFrame(draw);
@@ -969,13 +968,20 @@ const faqs = [
 
         size();
         draw(0);
-        window.addEventListener('resize', () => { size(); draw(performance.now()); });
+        let lastW = window.innerWidth;
+        window.addEventListener('resize', () => {
+          // mobile browsers fire resize when the toolbar hides; only rebuild on a real width change
+          if (Math.abs(window.innerWidth - lastW) < 2 && Math.abs(canvas.clientHeight - h) < 120) return;
+          lastW = window.innerWidth;
+          size();
+          draw(performance.now());
+        });
         new IntersectionObserver(([entry]) => {
           const was = running;
           running = entry.isIntersecting;
           if (running && !was && !reduce) requestAnimationFrame(draw);
         }).observe(canvas);
-      }
+      });
     </script>
 
     <script>
