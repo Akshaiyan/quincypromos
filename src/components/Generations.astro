@@ -1,0 +1,249 @@
+---
+// "The next interface": the same job (a table for two) through five generations of computing.
+// Each step sits a little higher, like a staircase. The last one is Quincy, and it rings you.
+---
+
+<section class="gen" aria-labelledby="gen-title" data-gen>
+  <div class="container">
+    <h2 id="gen-title" class="gen-title">Every generation gets a new way<br /><span class="soft">to use technology.</span></h2>
+    <p class="lede gen-lede">
+      Each one made computers easier. In every one, you still did the work. Here’s the same job, booking a table for
+      two, five generations apart.
+    </p>
+
+    <ol class="steps">
+      <li class="step" style="--s:0">
+        <p class="year"><span class="dot"></span>1970s</p>
+        <div class="tile tile-cli" aria-hidden="true">
+          <p><span class="pr">&gt;</span> RESERVE TABLE 2 2000</p>
+          <p class="err">?SYNTAX ERROR</p>
+          <p><span class="pr">&gt;</span> <span class="caret"></span></p>
+        </div>
+        <h3>The command line</h3>
+        <p class="did">You typed exact commands.</p>
+      </li>
+
+      <li class="step" style="--s:1">
+        <p class="year"><span class="dot"></span>1984</p>
+        <div class="tile tile-mouse" aria-hidden="true">
+          <div class="win">
+            <p class="win-bar"><i></i><i></i><i></i></p>
+            <p class="field"><span>Party size</span><b>2</b></p>
+            <p class="field"><span>Time</span><b>8:00 pm</b></p>
+            <p class="win-btn">Book</p>
+          </div>
+          <svg class="cursor" viewBox="0 0 16 22"><path d="M1 1v17l4.6-4.3 3 6.8 3-1.4-3-6.6H15z" /></svg>
+        </div>
+        <h3>The mouse</h3>
+        <p class="did">You pointed and clicked.</p>
+      </li>
+
+      <li class="step" style="--s:2">
+        <p class="year"><span class="dot"></span>2007</p>
+        <div class="tile tile-touch" aria-hidden="true">
+          <div class="mini-phone">
+            <p class="mp-h">Choose a time</p>
+            <p class="chips"><span>7:30</span><span class="on">8:00</span><span>8:30</span></p>
+            <p class="mp-btn">Confirm</p>
+            <span class="tap"></span>
+          </div>
+        </div>
+        <h3>The touchscreen</h3>
+        <p class="did">You tapped through apps.</p>
+      </li>
+
+      <li class="step" style="--s:3">
+        <p class="year"><span class="dot"></span>2022</p>
+        <div class="tile tile-chat" aria-hidden="true">
+          <p class="b me">Book a table for 2 at 8</p>
+          <p class="b ai">Here are five places with tables at 8. Tap a link to book.</p>
+        </div>
+        <h3>The chatbot</h3>
+        <p class="did">You ask. It answers, then hands the work back.</p>
+      </li>
+
+      <li class="step is-q" style="--s:4">
+        <p class="year"><span class="dot"></span>Now</p>
+        <div class="tile tile-q" aria-hidden="true">
+          <div class="q-glow"></div>
+          <div class="q-call">
+            <span class="q-av"><i></i><i></i>q</span>
+            <span class="q-who"><b>Quincy</b><span>WhatsApp voice call</span></span>
+          </div>
+          <p class="b q-msg">Table for two at 8, booked. Want me to tell Sam?</p>
+        </div>
+        <h3>Quincy</h3>
+        <p class="did">It comes to you, and finishes the job.</p>
+      </li>
+    </ol>
+
+    <p class="gen-coda">The same table, five ways. <span>Only the last one rings you when it’s done.</span></p>
+  </div>
+</section>
+
+<script>
+  const gen = document.querySelector<HTMLElement>('[data-gen]');
+  if (gen) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) gen.classList.add('is-in', 'is-still');
+    else {
+      gen.classList.add('is-armed');
+      new IntersectionObserver(
+        (entries, obs) => {
+          if (entries.some((e) => e.isIntersecting)) { gen.classList.add('is-in'); obs.disconnect(); }
+        },
+        { rootMargin: '0px 0px -25% 0px' },
+      ).observe(gen.querySelector('.steps')!);
+    }
+  }
+</script>
+
+<style>
+  .gen {
+    --dawn-1: #f7e5d3;
+    --dawn-2: #f3c29f;
+    --night: #0b0a14;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --rise: clamp(1.25rem, 0.5rem + 2.2vw, 2.75rem);
+    padding-block: var(--section) clamp(4rem, 3rem + 4vw, 7rem);
+    overflow: clip;
+  }
+  .gen-lede { margin-top: 1.5rem; }
+
+  .steps {
+    list-style: none;
+    margin: clamp(3.5rem, 2.5rem + 4vw, 6rem) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.25fr);
+    gap: clamp(0.9rem, 0.4rem + 1.2vw, 1.75rem);
+    align-items: start;
+    position: relative;
+  }
+  /* each step sits a little higher than the last */
+  .step { padding-top: calc((4 - var(--s)) * var(--rise)); }
+
+  .year {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font: 600 0.9rem/1 var(--sans);
+    color: var(--ink-faint);
+  }
+  .dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--ink-faint); }
+  .is-q .year { color: #b4532e; }
+  .is-q .dot { background: #e8956a; box-shadow: 0 0 0 4px rgba(232, 149, 106, 0.22); }
+
+  .tile {
+    position: relative;
+    margin-top: 0.9rem;
+    aspect-ratio: 4 / 3.4;
+    border-radius: 1.1rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #fbf9f6;
+  }
+  .step h3 { margin-top: 1.1rem; font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.6rem); }
+  .did { margin-top: 0.4rem; font-size: 0.98rem; line-height: 1.45; color: var(--ink-soft); max-width: 18em; }
+  .is-q h3 { font-style: italic; font-size: clamp(1.6rem, 1.2rem + 1vw, 2.1rem); }
+  .is-q .did { color: var(--ink); font-weight: 500; }
+
+  /* 1 the command line */
+  .tile-cli {
+    padding: 1rem;
+    background: #141218;
+    border-color: #141218;
+    font: 500 clamp(0.66rem, 0.55rem + 0.3vw, 0.82rem)/1.7 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    color: #8fe39b;
+    letter-spacing: 0.02em;
+  }
+  .tile-cli .pr { color: #5dbb6b; }
+  .tile-cli .err { color: #e8a36b; }
+  .caret { display: inline-block; width: 0.55em; height: 1em; vertical-align: -0.15em; background: #8fe39b; animation: gblink 1s steps(1) infinite; }
+  @keyframes gblink { 50% { opacity: 0; } }
+
+  /* 2 the mouse */
+  .tile-mouse { display: grid; place-items: center; background: #e9e5ee; }
+  .win { width: 78%; padding: 0 0.8rem 0.8rem; border-radius: 0.5rem; background: #fff; box-shadow: 0 6px 18px -8px rgba(35, 26, 41, 0.35); font-size: 0.72rem; }
+  .win-bar { display: flex; gap: 0.25rem; margin: 0 -0.8rem 0.6rem; padding: 0.4rem 0.5rem; border-bottom: 1px solid #ece8f0; }
+  .win-bar i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #d8d2df; }
+  .field { display: flex; justify-content: space-between; padding: 0.3rem 0.45rem; margin-top: 0.3rem; border: 1px solid #e3dee9; border-radius: 0.3rem; color: var(--ink-soft); }
+  .field b { color: var(--ink); font-weight: 600; }
+  .win-btn { margin-top: 0.55rem; padding: 0.35rem; text-align: center; border-radius: 0.3rem; background: #5c6bc0; color: #fff; font-weight: 600; }
+  .cursor { position: absolute; width: 1rem; left: 70%; top: 78%; fill: #fff; stroke: #231a29; stroke-width: 1.2; }
+
+  /* 3 the touchscreen */
+  .tile-touch { display: grid; place-items: center; background: #e7eef6; }
+  .mini-phone { position: relative; width: 46%; height: 88%; padding: 0.9rem 0.6rem; border-radius: 1rem; background: #fff; border: 4px solid #22202a; font-size: 0.66rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  .mp-h { font-weight: 700; color: var(--ink); }
+  .chips { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+  .chips span { padding: 0.2rem 0.4rem; border-radius: 999px; border: 1px solid #d9e2ec; color: var(--ink-soft); }
+  .chips .on { background: #231a29; border-color: #231a29; color: #fff; }
+  .mp-btn { margin-top: auto; padding: 0.35rem; text-align: center; border-radius: 0.5rem; background: #e7505a; color: #fff; font-weight: 700; }
+  .tap { position: absolute; left: 50%; bottom: 0.7rem; width: 1.6rem; height: 1.6rem; margin-left: -0.8rem; border-radius: 50%; background: rgba(35, 26, 41, 0.18); opacity: 0; }
+
+  /* 4 the chatbot */
+  .tile-chat { display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; padding: 0.9rem; background: #f4f2ef; }
+  .b { max-width: 86%; padding: 0.45rem 0.65rem; border-radius: 0.8rem; font-size: clamp(0.66rem, 0.58rem + 0.25vw, 0.8rem); line-height: 1.35; }
+  .b.me { align-self: flex-end; background: #231a29; color: #fff; border-bottom-right-radius: 0.25rem; }
+  .b.ai { align-self: flex-start; background: #fff; color: var(--ink); border: 1px solid var(--line); border-bottom-left-radius: 0.25rem; }
+
+  /* 5 Quincy */
+  .tile-q {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.8rem;
+    padding: 1.1rem;
+    aspect-ratio: 4 / 3.4;
+    background: var(--night);
+    border-color: var(--night);
+    color: #fff;
+    isolation: isolate;
+  }
+  .q-glow { position: absolute; inset: -40% -20% auto; height: 140%; z-index: -1; background: radial-gradient(circle at 50% 70%, rgba(247, 229, 211, 0.45), rgba(232, 149, 106, 0.18) 35%, transparent 65%); }
+  .q-call { display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem 0.8rem; border-radius: 1rem; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(8px); }
+  .q-av { position: relative; flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--dawn-1); color: #231a29; font: italic 520 1.5rem/1 var(--serif); padding-bottom: 0.15rem; }
+  .q-av i { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(247, 229, 211, 0.7); opacity: 0; }
+  .q-who { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.78rem; color: rgba(255, 255, 255, 0.7); }
+  .q-who b { font-size: 1rem; color: #fff; font-weight: 600; }
+  .q-msg { align-self: flex-start; background: var(--dawn-1); color: #231a29; border-bottom-left-radius: 0.25rem; }
+
+  .gen-coda { margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); font: 420 clamp(1.4rem, 1.1rem + 1vw, 2rem)/1.2 var(--serif); letter-spacing: -0.015em; }
+  .gen-coda span { color: var(--ink-faint); }
+
+  /* the entrance: steps arrive one by one, then each plays its little moment */
+  .gen.is-armed .step { opacity: 0; transform: translateY(28px); filter: blur(6px); }
+  .gen.is-in .step {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: opacity 0.8s ease, transform 1.1s var(--ease), filter 0.9s ease;
+    transition-delay: calc(var(--s) * 0.28s);
+  }
+  .gen.is-armed .b, .gen.is-armed .q-call, .gen.is-armed .tile-cli .err { opacity: 0; transform: translateY(8px); }
+  .gen.is-in .tile-cli .err { opacity: 1; transform: none; transition: all 0.4s ease 0.9s; }
+  .gen.is-in .b.me { opacity: 1; transform: none; transition: all 0.5s var(--ease) 1.4s; }
+  .gen.is-in .b.ai { opacity: 1; transform: none; transition: all 0.5s var(--ease) 2s; }
+  .gen.is-in .q-call { opacity: 1; transform: none; transition: all 0.6s var(--ease) 1.9s; }
+  .gen.is-in .q-msg { opacity: 1; transform: none; transition: all 0.6s var(--ease) 2.9s; }
+  .gen.is-armed .cursor { left: 20%; top: 20%; }
+  .gen.is-in .cursor { left: 52%; top: 80%; transition: left 1.1s var(--ease) 0.9s, top 1.1s var(--ease) 0.9s; }
+  .gen.is-in .tap { animation: gtap 0.8s ease-out 1.6s 2; }
+  @keyframes gtap { 0% { opacity: 0.9; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.6); } }
+  .gen.is-in .q-av i { animation: gring 2.4s ease-out 2s infinite; }
+  .gen.is-in .q-av i + i { animation-delay: 3.2s; }
+  .gen.is-in .q-call { animation: gbuzz 2.4s ease-in-out 2.1s infinite; }
+  @keyframes gring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+  @keyframes gbuzz { 0%, 8%, 100% { translate: 0; } 2% { translate: -2px 0; } 4% { translate: 2px 0; } 6% { translate: -1px 0; } }
+  .gen.is-in .q-glow { animation: gglow 4s ease-in-out infinite alternate; }
+  @keyframes gglow { to { opacity: 0.6; transform: scale(1.08); } }
+
+  @media (max-width: 900px) {
+    .steps { grid-template-columns: 1fr; gap: 2.25rem; max-width: 26rem; }
+    .step { padding-top: 0; }
+    .tile, .tile-q { aspect-ratio: 16 / 10; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .caret, .q-av i, .q-call, .q-glow, .tap { animation: none !important; }
+  }
+</style>

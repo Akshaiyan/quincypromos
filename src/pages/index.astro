@@ -8,6 +8,8 @@ import Chat from '../components/Chat.astro';
 import LockScreen from '../components/LockScreen.astro';
 import Demo from '../components/Demo.astro';
 import CallSignup from '../components/CallSignup.astro';
+import Generations from '../components/Generations.astro';
+import OtherWay from '../components/OtherWay.astro';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -170,8 +172,8 @@ const faqs = [
     a: 'No. Anything that sends, books or pays waits for your yes. You can also set your own rules, like “draft replies to recruiters, never send”.',
   },
   {
-    q: 'How is it different from Siri, Alexa or ChatGPT?',
-    a: 'Most assistants answer questions, or control one app at a time. Quincy plans whole jobs across your email, messages, calendar, devices and the web, and it messages you first when something needs you.',
+    q: 'How is it different from the assistants the AI labs are building?',
+    a: 'Theirs live inside their own apps and wait for you to open them. Quincy lives in your WhatsApp, rings you when something needs you, and finishes whole jobs across your email, messages, calendar, devices and the web, asking before anything sends, books or pays. It remembers your whole life, not one app’s worth, and the AI underneath can be swapped, so Quincy gets better every time AI does.',
   },
   {
     q: 'What can it connect to?',
@@ -216,7 +218,7 @@ const faqs = [
       <div class="container header-row">
         <a class="wordmark" href="#top" aria-label="Quincy, back to top">quincy</a>
         <nav class="nav" aria-label="Main">
-          <a href="#proactive">It speaks first</a>
+          <a href="#proactive">It follows through</a>
           <a href="#how">How it works</a>
           <a href="#faq">FAQ</a>
         </nav>
@@ -245,12 +247,12 @@ const faqs = [
               <span class="line soft">{h1b.map(({ w, i }) => <><span class="w" style={`--i:${i}`}>{w}</span>{' '}</>)}</span>
             </h1>
             <p class="lede hero-lede">
-              Quincy is a voice-first assistant that lives in your WhatsApp. It runs your day, speaks up before you have to
-              ask, and checks with you before anything goes out.
+              Quincy lives in your WhatsApp. Ask once and it finishes the job, from orders and bookings to emails and
+              calls. When something needs you, it rings you, and nothing goes out without your yes.
             </p>
             <div class="hero-actions">
               <a class="btn btn-dark" href={joinHref} data-join>Join the beta</a>
-              <a class="text-link" href="#proactive">See it speak first</a>
+              <a class="text-link" href="#proactive">See it follow through</a>
             </div>
           </div>
 
@@ -284,6 +286,9 @@ const faqs = [
           </figure>
         </div>
       </section>
+
+      <Generations />
+      <OtherWay />
 
       <!-- Everything Quincy can reach: say something, watch what it uses -->
       <section class="reach" aria-labelledby="reach-title" data-reach data-asks={JSON.stringify(asks)}>
@@ -325,10 +330,11 @@ const faqs = [
       <!-- It speaks first: scroll moves the day on and Quincy's notifications stack up -->
       <section class="day" id="proactive" aria-labelledby="proactive-title">
         <div class="container day-intro">
-          <h2 id="proactive-title">It speaks first,<br /><span class="soft">so you don’t have to ask.</span></h2>
+          <h2 id="proactive-title">It follows through,<br /><span class="soft">so you don’t have to chase.</span></h2>
           <p class="lede">
-            Most assistants wait for a command. Quincy keeps an eye on your inbox, calendar, messages, devices and the
-            things you’re waiting on, and only taps you on the shoulder when something actually needs you.
+            Plenty of assistants can send you a reminder. Quincy acts on it. It keeps an eye on your inbox, calendar,
+            messages, devices and the things you’re waiting on, sorts what it can, and only rings you when something
+            actually needs you.
           </p>
         </div>
 

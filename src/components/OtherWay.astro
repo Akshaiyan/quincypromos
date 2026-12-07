@@ -1,0 +1,230 @@
+---
+// "Built the other way round": what makes Quincy different from the assistants the AI labs are building.
+const devices = [
+  { label: 'Laptop', d: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>' },
+  { label: 'Printer', d: '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="1.5"/><path d="M7 14h10v6H7z"/>' },
+  { label: 'Lights', d: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z"/>' },
+  { label: 'Phone', d: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>' },
+  { label: 'Email', d: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/>' },
+  { label: 'Any website', d: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>' },
+];
+const memory = ['Sam: best friend, cinema on Fridays', 'Stats test, Friday 10am', 'Usual order: Jollibee', 'Mum’s birthday, Sunday'];
+---
+
+<section class="ow" aria-labelledby="ow-title" data-ow>
+  <canvas class="ow-stars" data-stars aria-hidden="true"></canvas>
+  <div class="container">
+    <h2 id="ow-title" class="ow-title">The AI labs are building assistants too.<br /><span class="ow-soft">Quincy is built the other way round.</span></h2>
+
+    <div class="pillars">
+      <article class="pillar" style="--p:0">
+        <div class="art art-call" aria-hidden="true">
+          <div class="lock">
+            <p class="lock-time">7:50</p>
+            <div class="lock-call">
+              <span class="lc-av"><i></i><i></i>q</span>
+              <span class="lc-who"><b>Quincy</b><span>WhatsApp voice call</span></span>
+              <span class="lc-btn"><svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" /></svg></span>
+            </div>
+          </div>
+        </div>
+        <h3>It comes to you.</h3>
+        <dl class="vs">
+          <div><dt>Theirs</dt><dd>Live inside their own app, and wait for you to open it.</dd></div>
+          <div class="ours"><dt>Quincy</dt><dd>Lives in your WhatsApp. When something needs you, it rings you.</dd></div>
+        </dl>
+      </article>
+
+      <article class="pillar" style="--p:1">
+        <div class="art art-hub" aria-hidden="true">
+          <span class="hub">q</span>
+          {devices.map((d, i) => (
+            <span class="node" style={`--a:${i * 60}deg;--i:${i}`}>
+              <svg viewBox="0 0 24 24" set:html={d.d} />
+            </span>
+          ))}
+        </div>
+        <h3>It reaches your real world.</h3>
+        <dl class="vs">
+          <div><dt>Theirs</dt><dd>Work on the web and with the apps that partner with them.</dd></div>
+          <div class="ours"><dt>Quincy</dt><dd>Works your laptop, printer, lights and phone, and any website, even ones with no app.</dd></div>
+        </dl>
+      </article>
+
+      <article class="pillar" style="--p:2">
+        <div class="art art-yours" aria-hidden="true">
+          <ul class="mem">
+            {memory.map((m, i) => <li style={`--i:${i}`}>{m}</li>)}
+          </ul>
+          <div class="engine">
+            <span class="eng-label">AI model</span>
+            <span class="eng-slot"><span>Today’s best</span><span>Tomorrow’s best</span></span>
+          </div>
+        </div>
+        <h3>It’s yours.</h3>
+        <dl class="vs">
+          <div><dt>Theirs</dt><dd>Tied to one company’s model, and to what you’ve told one app.</dd></div>
+          <div class="ours"><dt>Quincy</dt><dd>Remembers your whole life, and the AI underneath can be swapped, so it gets better every time AI does.</dd></div>
+        </dl>
+      </article>
+    </div>
+
+    <p class="ow-coda">And it finishes the job, <span>asking before anything sends, books or pays.</span></p>
+  </div>
+</section>
+
+<script>
+  const ow = document.querySelector<HTMLElement>('[data-ow]');
+  if (ow) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) ow.classList.add('is-in');
+    else {
+      ow.classList.add('is-armed');
+      new IntersectionObserver(
+        (entries, obs) => {
+          if (entries.some((e) => e.isIntersecting)) { ow.classList.add('is-in'); obs.disconnect(); }
+        },
+        { rootMargin: '0px 0px -25% 0px' },
+      ).observe(ow.querySelector('.pillars')!);
+    }
+  }
+</script>
+
+<style>
+  .ow {
+    --dawn-1: #f7e5d3;
+    --dawn-2: #f3c29f;
+    --soft: #c9bfd3;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: var(--section);
+    color: #fff;
+    background:
+      radial-gradient(ellipse 60% 45% at 50% 108%, rgba(243, 194, 159, 0.3), transparent 70%),
+      #0b0a14;
+  }
+  .ow-stars { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.7; pointer-events: none; }
+  .ow-title { color: #fff; max-width: 20ch; }
+  .ow-soft { color: var(--dawn-1); }
+
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.25rem, 0.5rem + 2vw, 2.5rem);
+    margin-top: clamp(3rem, 2rem + 3vw, 5rem);
+  }
+  .pillar h3 { margin-top: 1.5rem; color: #fff; }
+
+  .art {
+    position: relative;
+    aspect-ratio: 5 / 4;
+    border-radius: 1.4rem;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    border: 1px solid rgba(247, 229, 211, 0.14);
+  }
+
+  .vs { margin: 1.1rem 0 0; display: grid; gap: 0.8rem; }
+  .vs div { display: grid; grid-template-columns: 4.6rem 1fr; gap: 0.75rem; align-items: baseline; }
+  .vs dt { font: 600 0.82rem/1.4 var(--sans); color: rgba(255, 255, 255, 0.45); }
+  .vs dd { margin: 0; font-size: 1rem; line-height: 1.5; color: rgba(255, 255, 255, 0.55); }
+  .vs .ours dt { color: var(--dawn-2); }
+  .vs .ours dd { color: #fff; }
+
+  /* 1: the call */
+  .art-call { display: grid; place-items: center; background: linear-gradient(180deg, #2a2346 0%, #6f5a8a 55%, #e9a898 100%); }
+  .lock { width: 78%; text-align: center; }
+  .lock-time { font: 300 clamp(2.4rem, 1.8rem + 2vw, 3.4rem)/1 var(--system); color: rgba(255, 255, 255, 0.92); letter-spacing: -0.02em; }
+  .lock-call { display: flex; align-items: center; gap: 0.75rem; margin-top: 1.1rem; padding: 0.7rem 0.8rem; border-radius: 1.1rem; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(10px); text-align: left; }
+  .lc-av { position: relative; flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--dawn-1); color: #231a29; font: italic 520 1.45rem/1 var(--serif); padding-bottom: 0.15rem; }
+  .lc-av i { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(247, 229, 211, 0.8); opacity: 0; }
+  .lc-who { flex: 1; display: flex; flex-direction: column; gap: 0.1rem; font: 400 0.78rem/1.2 var(--system); color: rgba(255, 255, 255, 0.75); }
+  .lc-who b { font-size: 0.98rem; font-weight: 600; color: #fff; }
+  .lc-btn { flex: none; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: #25b95f; }
+  .lc-btn svg { width: 1.1rem; height: 1.1rem; fill: #fff; }
+
+  /* 2: the hub */
+  .art-hub { display: grid; place-items: center; }
+  .hub {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 4.2rem;
+    height: 4.2rem;
+    border-radius: 50%;
+    background: var(--dawn-1);
+    color: #231a29;
+    font: italic 520 2.3rem/1 var(--serif);
+    padding-bottom: 0.3rem;
+    box-shadow: 0 0 0 10px rgba(247, 229, 211, 0.08), 0 0 50px rgba(243, 194, 159, 0.5);
+  }
+  .node {
+    --r: clamp(5.2rem, 3.5rem + 4vw, 7.4rem);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.7rem;
+    height: 2.7rem;
+    margin: -1.35rem 0 0 -1.35rem;
+    border-radius: 0.8rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(247, 229, 211, 0.22);
+    transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--a)));
+  }
+  .node::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 1px;
+    height: calc(var(--r) - 3.4rem);
+    background: linear-gradient(rgba(247, 229, 211, 0.4), rgba(247, 229, 211, 0));
+    transform-origin: top;
+    transform: rotate(var(--a)) translateX(-50%);
+    display: none;
+  }
+  .node svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--dawn-1); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 3: yours */
+  .art-yours { display: flex; flex-direction: column; justify-content: center; gap: 1rem; padding: 1.2rem; }
+  .mem { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .mem li { padding: 0.35rem 0.7rem; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(247, 229, 211, 0.18); font-size: 0.8rem; color: rgba(255, 255, 255, 0.85); }
+  .engine { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.9rem; border-radius: 0.9rem; background: rgba(247, 229, 211, 0.1); border: 1px dashed rgba(247, 229, 211, 0.35); }
+  .eng-label { font: 600 0.78rem/1 var(--sans); color: var(--dawn-2); }
+  .eng-slot { position: relative; flex: 1; height: 1.3rem; overflow: hidden; }
+  .eng-slot span { position: absolute; inset: 0; font: 500 0.95rem/1.3rem var(--sans); color: #fff; }
+  .eng-slot span + span { transform: translateY(100%); }
+
+  .ow-coda { margin-top: clamp(3rem, 2rem + 3vw, 5rem); font: 420 clamp(1.5rem, 1.1rem + 1.4vw, 2.4rem)/1.15 var(--serif); letter-spacing: -0.02em; color: #fff; }
+  .ow-coda span { color: var(--dawn-1); }
+
+  /* entrance + small loops once in view */
+  .ow.is-armed .pillar { opacity: 0; transform: translateY(30px); filter: blur(6px); }
+  .ow.is-in .pillar { opacity: 1; transform: none; filter: none; transition: opacity 0.8s ease, transform 1.1s var(--ease), filter 0.9s ease; transition-delay: calc(var(--p) * 0.22s); }
+  .ow.is-armed .node { opacity: 0; scale: 0.4; }
+  .ow.is-in .node { opacity: 1; scale: 1; transition: opacity 0.5s ease, scale 0.7s var(--ease); transition-delay: calc(0.5s + var(--i) * 0.09s); }
+  .ow.is-in .node { animation: owpulse 3.6s ease-in-out infinite; animation-delay: calc(1.4s + var(--i) * 0.6s); }
+  @keyframes owpulse { 0%, 80%, 100% { border-color: rgba(247, 229, 211, 0.22); box-shadow: none; } 88% { border-color: var(--dawn-2); box-shadow: 0 0 18px rgba(243, 194, 159, 0.55); } }
+  .ow.is-armed .mem li { opacity: 0; transform: translateY(8px); }
+  .ow.is-in .mem li { opacity: 1; transform: none; transition: all 0.5s var(--ease); transition-delay: calc(0.7s + var(--i) * 0.12s); }
+  .ow.is-in .eng-slot span { animation: owswap 6s var(--ease) 1.6s infinite; }
+  .ow.is-in .eng-slot span + span { animation-name: owswap2; }
+  @keyframes owswap { 0%, 40% { transform: none; } 50%, 90% { transform: translateY(-100%); } 100% { transform: none; } }
+  @keyframes owswap2 { 0%, 40% { transform: translateY(100%); } 50%, 90% { transform: none; } 100% { transform: translateY(100%); } }
+  .ow.is-in .lc-av i { animation: owring 2.4s ease-out 1s infinite; }
+  .ow.is-in .lc-av i + i { animation-delay: 2.2s; }
+  .ow.is-in .lock-call { animation: owbuzz 2.4s ease-in-out 1.1s infinite; }
+  @keyframes owring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+  @keyframes owbuzz { 0%, 8%, 100% { translate: 0; } 2% { translate: -2px 0; } 4% { translate: 2px 0; } 6% { translate: -1px 0; } }
+
+  @media (max-width: 900px) {
+    .pillars { grid-template-columns: 1fr; gap: 3rem; max-width: 30rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .node, .eng-slot span, .lc-av i, .lock-call { animation: none !important; }
+  }
+</style>
