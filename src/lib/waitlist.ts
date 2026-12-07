@@ -1,23 +1,20 @@
-// The Quincy beta waitlist: who's in the queue, their place in it, and their golden tickets.
+// The Quincy beta list: people leave their WhatsApp number and permission for Quincy to call
+// them and set them up. The first FOUNDING_MEMBERS to join are Quincy's founding members.
 //
 // Storage: Postgres when DATABASE_URL is set (use this on Railway), otherwise a JSON file in
 // DATA_DIR (default ./data). The file is fine on your laptop but is wiped on every Railway
 // deploy unless DATA_DIR points at a Railway volume.
-//
-// Queue maths: everyone has a `priority` number; lower is nearer the front. Your place is how
-// many people who haven't been invited yet have a lower number, plus one. A golden ticket moves
-// both people 25% closer to the front, like Monzo's waitlist.
 
 import { randomBytes } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
-export const TICKETS_PER_MEMBER = 3;
+export const FOUNDING_MEMBERS = 50;
 
 export type Member = {
   id: string; // secret, used to look up your own status
-  code: string; // public, used in your golden ticket link
-  name: string;
+  code: string; // short public code, unused for now
+  name: string | null;
   phone: string;
   device: string | null;
   firstJob: string | null;
@@ -31,21 +28,16 @@ export type Member = {
 
 export type Status = {
   id: string;
-  code: string;
-  name: string;
-  position: number; // 0 once invited
+  memberNo: number; // 1 for the first person ever to join
+  founding: boolean;
   total: number;
-  ticketsLeft: number;
   createdAt: string;
   invited: boolean;
 };
 
 export type JoinInput = {
-  name: string;
   phone: string;
-  device?: string | null;
-  firstJob?: string | null;
-  ticket?: string | null;
+  name?: string | null;
   consent: boolean;
 };
 
@@ -57,10 +49,8 @@ export class JoinError extends Error {
 
 // ---------- validation ----------
 
-export function cleanName(raw: unknown): string {
-  const name = String(raw ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
-  if (!name) throw new JoinError('name', 'Tell Quincy what to call you.');
-  return name;
+export function cleanName(raw: unknown): string | null {
+  return String(raw ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) || null;
 }
 
 // Accepts UK numbers written the usual ways (07700 900123, +44 7700 900123, 0044…) and any
@@ -73,8 +63,6 @@ export function cleanPhone(raw: unknown): string {
   if (!/^\+\d{8,15}$/.test(s)) throw new JoinError('phone', 'That doesn’t look like a WhatsApp number. Try it with the country code, like +44 7700 900123.');
   return s;
 }
-
-const DEVICES = new Set(['iphone', 'android', 'other']);
 
 const newId = () => randomBytes(18).toString('base64url');
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -154,7 +142,7 @@ class PgStore implements Store {
         .query(`CREATE TABLE IF NOT EXISTS members (
           id text PRIMARY KEY,
           code text UNIQUE NOT NULL,
-          name text NOT NULL,
+          name text,
           phone text UNIQUE NOT NULL,
           device text,
           first_job text,
@@ -165,6 +153,7 @@ class PgStore implements Store {
           created_at timestamptz NOT NULL DEFAULT now(),
           invited_at timestamptz
         )`)
+        .then(() => this.pool!.query('ALTER TABLE members ALTER COLUMN name DROP NOT NULL'))
         .then(() => undefined);
     }
     await this.ready;
@@ -174,7 +163,7 @@ class PgStore implements Store {
     return {
       id: r.id as string,
       code: r.code as string,
-      name: r.name as string,
+      name: (r.name as string) ?? null,
       phone: r.phone as string,
       device: (r.device as string) ?? null,
       firstJob: (r.first_job as string) ?? null,
@@ -230,72 +219,51 @@ export function getStore(): Store {
 }
 export const storageKind = () => (process.env.DATABASE_URL ? 'postgres' : 'file');
 
-// ---------- queue ----------
+// ---------- members ----------
 
-const waiting = (list: Member[]) => list.filter((m) => !m.invitedAt).sort((a, b) => a.priority - b.priority);
+const byJoinOrder = (list: Member[]) =>
+  [...list].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.priority - b.priority);
 
 function statusOf(m: Member, list: Member[]): Status {
-  const queue = waiting(list);
-  const position = m.invitedAt ? 0 : queue.findIndex((x) => x.id === m.id) + 1;
+  const memberNo = byJoinOrder(list).findIndex((x) => x.id === m.id) + 1;
   return {
     id: m.id,
-    code: m.code,
-    name: m.name,
-    position,
-    total: queue.length,
-    ticketsLeft: Math.max(0, TICKETS_PER_MEMBER - m.ticketsUsed),
+    memberNo,
+    founding: memberNo <= FOUNDING_MEMBERS,
+    total: list.length,
     createdAt: m.createdAt,
     invited: Boolean(m.invitedAt),
   };
 }
 
-// Move someone 25% closer to the front: from place p to place floor(0.75p), slotting in just
-// ahead of whoever is there now.
-function moveCloser(m: Member, list: Member[]) {
-  const queue = waiting(list);
-  const p = queue.findIndex((x) => x.id === m.id) + 1;
-  if (p <= 1) return;
-  const target = Math.max(1, Math.floor(p * 0.75));
-  if (target >= p) return;
-  const at = queue[target - 1].priority;
-  const before = target >= 2 ? queue[target - 2].priority : at - 2;
-  m.priority = (before + at) / 2;
-}
-
 export type JoinResult =
-  | (Status & { existing: false; boosted: boolean })
-  // Someone typed a number that's already in the queue. Without checking it's really them,
-  // we only say where that number is, never the name, card or golden ticket.
-  | { existing: true; position: number; total: number; invited: boolean };
+  | (Status & { existing: false })
+  // That number is already on the list. Without checking it's really them, we only say so.
+  | { existing: true; founding: boolean; invited: boolean };
 
 export async function join(input: JoinInput): Promise<JoinResult> {
-  const name = cleanName(input.name);
   const phone = cleanPhone(input.phone);
-  if (!input.consent) throw new JoinError('consent', 'Quincy needs your OK to message you on WhatsApp.');
-  const device = input.device && DEVICES.has(input.device) ? input.device : null;
-  const firstJob = input.firstJob ? String(input.firstJob).replace(/\s+/g, ' ').trim().slice(0, 200) || null : null;
-  const ticket = input.ticket ? String(input.ticket).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) : null;
+  if (!input.consent) throw new JoinError('consent', 'Tick the box so Quincy is allowed to call you.');
+  const name = cleanName(input.name);
 
   const s = getStore();
   return s.exclusive(async () => {
     const existing = await s.byPhone(phone);
     if (existing) {
       const st = statusOf(existing, await s.all());
-      return { existing: true, position: st.position, total: st.total, invited: st.invited };
+      return { existing: true, founding: st.founding, invited: st.invited };
     }
-
     const list = await s.all();
     const maxPriority = list.reduce((mx, m) => Math.max(mx, m.priority), 0);
     let code = newCode();
     while (list.some((m) => m.code === code)) code = newCode();
-
     const member: Member = {
       id: newId(),
       code,
       name,
       phone,
-      device,
-      firstJob,
+      device: null,
+      firstJob: null,
       referredBy: null,
       ticketsUsed: 0,
       priority: Math.floor(maxPriority) + 1,
@@ -303,23 +271,10 @@ export async function join(input: JoinInput): Promise<JoinResult> {
       createdAt: new Date().toISOString(),
       invitedAt: null,
     };
-
-    let boosted = false;
-    const referrer = ticket ? list.find((m) => m.code === ticket) ?? null : null;
-    if (referrer && referrer.phone !== phone && referrer.ticketsUsed < TICKETS_PER_MEMBER) {
-      member.referredBy = referrer.code;
-      const withNew = [...list, member];
-      moveCloser(member, withNew);
-      if (!referrer.invitedAt) moveCloser(referrer, withNew);
-      referrer.ticketsUsed += 1;
-      boosted = true;
-    }
-
     await s.insert(member);
-    if (boosted && referrer) await s.update(referrer);
     const status = statusOf(member, [...list, member]);
     notifyQuincy(member, status).catch(() => undefined);
-    return { ...status, existing: false as const, boosted };
+    return { ...status, existing: false as const };
   });
 }
 
@@ -329,24 +284,12 @@ export async function statusFor(id: string): Promise<Status | null> {
   return m ? statusOf(m, await s.all()) : null;
 }
 
-export async function ticketInfo(code: string) {
-  const clean = String(code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
-  const m = clean ? await getStore().byCode(clean) : null;
-  if (!m) return { valid: false as const };
-  const left = Math.max(0, TICKETS_PER_MEMBER - m.ticketsUsed);
-  return { valid: left > 0, name: m.name.split(' ')[0], left };
-}
-
 export async function exportCsv() {
-  const list = await getStore().all();
-  const queue = waiting(list);
-  const rows = [...queue, ...list.filter((m) => m.invitedAt)];
+  const list = byJoinOrder(await getStore().all());
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const head = ['position', 'name', 'phone', 'device', 'first_job', 'referred_by', 'golden_ticket', 'tickets_used', 'joined', 'invited'];
-  const lines = rows.map((m) =>
-    [m.invitedAt ? '' : queue.indexOf(m) + 1, m.name, m.phone, m.device, m.firstJob, m.referredBy, m.code, m.ticketsUsed, m.createdAt, m.invitedAt]
-      .map(esc)
-      .join(','),
+  const head = ['member_no', 'founding', 'phone', 'name', 'joined', 'invited'];
+  const lines = list.map((m, i) =>
+    [i + 1, i < FOUNDING_MEMBERS ? 'yes' : 'no', m.phone, m.name, m.createdAt, m.invitedAt].map(esc).join(','),
   );
   return [head.join(','), ...lines].join('\n');
 }
@@ -366,13 +309,12 @@ async function notifyQuincy(m: Member, st: Status) {
       },
       body: JSON.stringify({
         event: 'waitlist.joined',
-        name: m.name,
+        // They've given permission for Quincy to call them on WhatsApp and set them up
+        callRequested: true,
         phone: m.phone,
-        device: m.device,
-        firstJob: m.firstJob,
-        position: st.position,
-        total: st.total,
-        referredBy: m.referredBy,
+        name: m.name,
+        memberNo: st.memberNo,
+        founding: st.founding,
         joinedAt: m.createdAt,
       }),
       signal: ctrl.signal,

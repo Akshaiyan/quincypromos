@@ -5,7 +5,7 @@ export default {
   url: 'https://meetquincy.com',
 
   // Optional: Quincy's own WhatsApp number, with country code, e.g. '+44 7700 900123'.
-  // When set, the sign-up chat also offers "Or just message me on WhatsApp".
+  // When set, people who sign up are told this is the number Quincy will ring from.
   quincyWhatsApp: '',
 
   // Optional: the ID of an unlisted YouTube demo (the part after watch?v=).

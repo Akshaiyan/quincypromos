@@ -7,7 +7,7 @@ import Phone from '../components/Phone.astro';
 import Chat from '../components/Chat.astro';
 import LockScreen from '../components/LockScreen.astro';
 import Demo from '../components/Demo.astro';
-import JoinChat from '../components/JoinChat.astro';
+import CallSignup from '../components/CallSignup.astro';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -18,7 +18,6 @@ const description =
 const joinHref = '#join';
 const canonical = new URL('/', Astro.site).href;
 const ogImage = new URL('/og.png', Astro.site).href;
-const year = new Date().getFullYear();
 
 const words = (text: string, start = 0) => text.split(' ').map((w, i) => ({ w, i: start + i }));
 const h1a = words('Less juggling,');
@@ -180,7 +179,7 @@ const faqs = [
   },
   {
     q: 'When can I try it?',
-    a: 'Quincy is in early testing. Join the queue and Quincy will message you on WhatsApp when your spot opens. Every member gets three golden tickets, and each friend who joins with yours moves you both 25% closer to the front.',
+    a: 'Quincy is in early testing. Leave your WhatsApp number at the bottom of this page and Quincy will call you to get you set up. The first 50 people are founding members.',
   },
 ];
 ---
@@ -535,31 +534,10 @@ const faqs = [
         </div>
       </section>
 
-      <!-- Night: join -->
-      <section class="night" id="join" aria-labelledby="join-title">
-        <canvas class="night-stars" data-stars aria-hidden="true"></canvas>
-        <div class="container night-inner">
-          <h2 id="join-title">Hand tomorrow<br />to Quincy.</h2>
-          <p class="lede night-lede">Quincy is in early testing. Join the queue and Quincy will message you on WhatsApp when your spot opens.</p>
-          <a class="btn btn-white" href={joinHref} data-join>Join the beta</a>
-          <p class="founder">
-            Built in Reading, UK, by{' '}
-            <a href={site.founderLinkedIn} rel="noopener" target="_blank">{site.founderName}</a>, the UK’s #1-ranked AI
-            developer on Contra.
-          </p>
-        </div>
-        <footer class="container site-footer">
-          <a class="wordmark wordmark-night" href="#top" aria-label="Quincy, back to top">quincy</a>
-          <ul class="footer-links">
-            {site.quincyLinkedIn && <li><a href={site.quincyLinkedIn} rel="noopener" target="_blank">LinkedIn</a></li>}
-            <li><a href={site.founderLinkedIn} rel="noopener" target="_blank">{site.founderName}</a></li>
-            <li>© {year} Quincy</li>
-          </ul>
-        </footer>
-      </section>
+      <!-- Join: leave your number, Quincy calls you -->
+      <CallSignup />
     </main>
 
-    <JoinChat />
 
     <script>
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2123,44 +2101,4 @@ const faqs = [
     .founder-inner, .faq-inner { grid-template-columns: minmax(0, 1fr); }
   }
 
-  /* ---------- Night ---------- */
-  .night {
-    position: relative;
-    isolation: isolate;
-    color: #fff;
-    background:
-      radial-gradient(60% 45% at 50% 38%, rgba(122, 78, 143, 0.5), transparent 70%),
-      linear-gradient(180deg, #0f0d24 0%, #17123a 55%, #241a47 100%);
-    border-radius: 1.75rem 1.75rem 0 0;
-    margin-inline: 0.75rem;
-    overflow: hidden;
-  }
-  .night-stars { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-  .night-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding-block: clamp(7rem, 5rem + 8vw, 12rem) clamp(5rem, 4rem + 5vw, 8rem);
-  }
-  .night h2 { color: #fff; font-size: clamp(2.75rem, 1.4rem + 5vw, 5.5rem); line-height: 0.98; }
-  .night-lede { color: rgba(255, 255, 255, 0.75); margin: 1.5rem auto 2.25rem; }
-  .founder { margin-top: 3rem; max-width: 30em; font-size: 0.95rem; color: rgba(255, 255, 255, 0.6); }
-  .founder a { color: rgba(255, 255, 255, 0.9); }
-  .night :global(:focus-visible) { outline-color: #fff; }
-
-  .site-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem 2rem;
-    padding-block: 1.75rem 2.25rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    font-size: 0.9rem;
-    color: rgba(255, 255, 255, 0.6);
-  }
-  .wordmark-night { color: #fff; font-size: 1.6rem; }
-  .footer-links { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0; padding: 0; }
-  .footer-links a { color: rgba(255, 255, 255, 0.85); }
 </style>

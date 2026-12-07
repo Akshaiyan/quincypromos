@@ -1,0 +1,436 @@
+---
+// The sign-up: leave your WhatsApp number and permission for Quincy to call you and set you up.
+// Every "Join the beta" button on the page scrolls here. The first 50 are founding members.
+import site from '../../site.config.mjs';
+
+const year = new Date().getFullYear();
+const ringsFrom = site.quincyWhatsApp ? site.quincyWhatsApp.trim() : '';
+---
+
+<section class="su" id="join" aria-labelledby="join-title" data-signup data-from={ringsFrom}>
+  <canvas class="su-stars" data-stars aria-hidden="true"></canvas>
+  <div class="container su-inner">
+    <h2 id="join-title" class="su-title">
+      Every assistant so far has waited for you.<br /><span>Quincy calls first.</span>
+    </h2>
+
+    <div class="cp" aria-hidden="true">
+      <div class="cp-screen">
+        <div class="clouds"><i></i><i></i><i></i><i></i></div>
+        <p class="cp-top">WhatsApp voice call</p>
+        <span class="cp-avatar"><span class="cp-ring"></span><span class="cp-ring"></span>q</span>
+        <p class="cp-name">Quincy</p>
+        <p class="cp-sub">Calling…</p>
+        <span class="cp-actions">
+          <span class="cp-btn cp-no"><svg viewBox="0 0 24 24"><path d="M4 14.5c4.5-4 11.5-4 16 0l-1.8 2.2-3.2-1.3v-2.2a10 10 0 0 0-6 0v2.2L5.8 16.7z" /></svg></span>
+          <span class="cp-btn cp-yes"><svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" /></svg></span>
+        </span>
+      </div>
+    </div>
+
+    <form class="su-form" data-call-form novalidate>
+      <div class="su-row">
+        <label class="sr-only" for="call-phone">Your WhatsApp number</label>
+        <input
+          id="call-phone"
+          class="su-input"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          placeholder="Your WhatsApp number"
+          required
+          data-call-phone
+        />
+        <button class="su-btn" type="submit" data-call-submit>Have Quincy call me</button>
+      </div>
+      <label class="su-ok">
+        <input type="checkbox" required data-call-consent />
+        <span class="su-box" aria-hidden="true"></span>
+        <span>Quincy can call and message me on WhatsApp to set me up.</span>
+      </label>
+      <input type="text" name="website" class="su-hp" tabindex="-1" autocomplete="off" aria-hidden="true" data-call-hp />
+      <p class="su-error" role="alert" data-call-error></p>
+      <p class="su-small">The first 50 people are founding members. Your number is only used for the Quincy beta, and it’s deleted if you ask.</p>
+    </form>
+
+    <div class="su-done" data-call-done hidden tabindex="-1">
+      <p class="su-no" data-call-no></p>
+      <p class="su-done-text" data-call-text></p>
+    </div>
+  </div>
+
+  <div class="su-base">
+    <div class="su-dawn" aria-hidden="true"></div>
+    <p class="su-word" aria-hidden="true">quincy</p>
+
+  <footer class="container su-foot">
+    <p><span class="dot" aria-hidden="true"></span>© {year} Quincy</p>
+    <p>
+      <span class="dot" aria-hidden="true"></span>Built in Reading, UK, by
+      <a href={site.founderLinkedIn} rel="noopener" target="_blank">{site.founderName}</a>
+    </p>
+    <p>
+      <span class="dot" aria-hidden="true"></span>
+      {site.quincyLinkedIn ? <a href={site.quincyLinkedIn} rel="noopener" target="_blank">Quincy on LinkedIn</a> : 'Voice-first, in your WhatsApp'}
+    </p>
+  </footer>
+  </div>
+</section>
+
+<script>
+  type Status = { id: string; memberNo: number; founding: boolean; total: number; createdAt: string; invited: boolean };
+
+  const section = document.querySelector<HTMLElement>('[data-signup]');
+  if (section) {
+    const form = section.querySelector<HTMLFormElement>('[data-call-form]')!;
+    const phone = section.querySelector<HTMLInputElement>('[data-call-phone]')!;
+    const consent = section.querySelector<HTMLInputElement>('[data-call-consent]')!;
+    const honeypot = section.querySelector<HTMLInputElement>('[data-call-hp]')!;
+    const submit = section.querySelector<HTMLButtonElement>('[data-call-submit]')!;
+    const error = section.querySelector<HTMLElement>('[data-call-error]')!;
+    const done = section.querySelector<HTMLElement>('[data-call-done]')!;
+    const no = section.querySelector<HTMLElement>('[data-call-no]')!;
+    const text = section.querySelector<HTMLElement>('[data-call-text]')!;
+    const from = section.dataset.from ?? '';
+    const KEY = 'quincy-member';
+    const store = {
+      get: () => { try { return localStorage.getItem(KEY); } catch { return null; } },
+      set: (v: string) => { try { localStorage.setItem(KEY, v); } catch { /* private mode */ } },
+      del: () => { try { localStorage.removeItem(KEY); } catch { /* private mode */ } },
+    };
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const ringLine = from ? ` It’ll ring from ${from}, so save the number.` : '';
+
+    const showDone = (title: string, body: string, focus = true) => {
+      no.textContent = title;
+      text.textContent = body;
+      form.hidden = true;
+      done.hidden = false;
+      section.classList.add('is-done');
+      if (focus) done.focus({ preventScroll: true });
+    };
+    const showMember = (st: Status, focus = true) => {
+      if (st.invited) {
+        showDone('You’re in.', 'Quincy has called you on WhatsApp. If you missed it, message it there.', focus);
+      } else if (st.founding) {
+        showDone(`Founding member No. ${pad(st.memberNo)}`, `Quincy will ring you on WhatsApp to get you set up. Pick up.${ringLine}`, focus);
+      } else {
+        showDone('You’re on the list.', `The founding spots have gone, but you’re next in line. Quincy will ring you on WhatsApp when your spot opens.${ringLine}`, focus);
+      }
+      document.querySelectorAll<HTMLElement>('.site-header [data-join]').forEach((b) => { b.textContent = 'You’re in'; });
+    };
+
+    const fail = (msg: string, field?: HTMLElement) => {
+      error.textContent = msg;
+      section.classList.add('has-error');
+      field?.focus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.textContent = '';
+      section.classList.remove('has-error');
+      if (phone.value.replace(/[^\d]/g, '').length < 8) return fail('Add your WhatsApp number, with the country code if you’re outside the UK.', phone);
+      if (!consent.checked) return fail('Tick the box so Quincy is allowed to call you.', consent);
+      submit.disabled = true;
+      submit.textContent = 'Saving…';
+      try {
+        const res = await fetch('/api/join', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ phone: phone.value, consent: true, website: honeypot.value }),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (res.status === 422) return fail(out.error ?? 'Check your number and try again.', out.field === 'consent' ? consent : phone);
+        if (!res.ok) return fail(out.error ?? 'That didn’t go through. Try again in a minute.');
+        if (out.existing) {
+          showDone(
+            out.invited ? 'You’re already in.' : 'You’re already on the list.',
+            out.invited ? 'Quincy has called that number. Check WhatsApp.' : `Quincy will ring that number on WhatsApp to set you up.${ringLine}`,
+          );
+          return;
+        }
+        store.set(out.id);
+        showMember(out as Status);
+      } catch {
+        fail('You look offline. Check your connection and try again.');
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'Have Quincy call me';
+      }
+    });
+
+    // Every "Join the beta" button scrolls here and puts the cursor in the number field
+    document.querySelectorAll<HTMLAnchorElement>('[data-join]').forEach((a) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        form.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+        if (!form.hidden) setTimeout(() => phone.focus({ preventScroll: true }), still ? 0 : 700);
+      }),
+    );
+
+    // Already signed up on this device
+    const saved = store.get();
+    if (saved) {
+      fetch(`/api/me?id=${encodeURIComponent(saved)}`)
+        .then((r) => {
+          if (r.status === 404) store.del();
+          return r.ok ? r.json() : null;
+        })
+        .then((st: Status | null) => { if (st) showMember(st, false); })
+        .catch(() => undefined);
+    }
+  }
+</script>
+
+<style>
+  .su {
+    --dawn-1: #f7e5d3;
+    --dawn-2: #f3c29f;
+    --dawn-3: #e8956a;
+    --lilac: #c6b1c8;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-inline: 0.75rem;
+    border-radius: 1.75rem 1.75rem 0 0;
+    color: #fff;
+    background: #0c0b16;
+  }
+  .su :global(:focus-visible) { outline-color: #fff; }
+  .su-stars { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; opacity: 0.7; }
+
+  /* A sunrise in halftone dots, rising behind the wordmark */
+  .su-base { position: relative; isolation: isolate; }
+  .su-base::before {
+    content: '';
+    position: absolute;
+    inset: -30% 0 0;
+    z-index: -2;
+    pointer-events: none;
+    background: radial-gradient(ellipse 55% 65% at 50% 100%, rgba(232, 149, 106, 0.28), transparent 70%);
+  }
+  .su-dawn {
+    position: absolute;
+    inset: -45% 0 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 100%, rgba(232, 149, 106, 0.55), transparent 70%),
+      linear-gradient(to top, var(--dawn-3), var(--dawn-2) 35%, var(--lilac) 70%, transparent);
+    -webkit-mask:
+      radial-gradient(circle, #000 1.9px, transparent 2.4px) 0 0 / 9px 9px,
+      radial-gradient(ellipse 70% 90% at 50% 100%, #000 20%, transparent 75%);
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle, #000 1.9px, transparent 2.4px) 0 0 / 9px 9px,
+      radial-gradient(ellipse 70% 90% at 50% 100%, #000 20%, transparent 75%);
+    mask-composite: intersect;
+  }
+
+  .su-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-block: clamp(5rem, 3.5rem + 6vw, 8.5rem) clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+  .su-title {
+    font-size: clamp(1.6rem, 1.1rem + 1.7vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'opsz' 36;
+    color: #fff;
+  }
+  .su-title span { color: rgba(255, 255, 255, 0.55); }
+
+  /* The phone: Quincy's incoming call, lit like a window at dawn */
+  .cp {
+    position: relative;
+    margin-top: clamp(2.75rem, 2rem + 2.5vw, 4rem);
+    width: clamp(13rem, 11rem + 6vw, 16.5rem);
+    aspect-ratio: 9 / 18.5;
+    padding: 0.55rem;
+    border-radius: 2.6rem;
+    background: #1b1a24;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.08),
+      0 0 60px 6px rgba(243, 194, 159, 0.35),
+      0 0 160px 40px rgba(232, 149, 106, 0.22);
+  }
+  .cp-screen {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: 100%;
+    border-radius: 2.1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.6rem 1rem 2rem;
+    color: #231a29;
+    background: linear-gradient(180deg, #c7d2ee 0%, #f5d2c2 55%, #f7e5d3 100%);
+  }
+  .cp-screen .clouds { opacity: 0.9; }
+  .cp-top { font: 500 0.78rem/1 var(--system); color: rgba(35, 26, 41, 0.6); }
+  .cp-avatar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 5.2rem;
+    height: 5.2rem;
+    margin-top: 2.2rem;
+    border-radius: 50%;
+    background: #231a29;
+    color: #fff;
+    font: italic 520 2.9rem/1 var(--serif);
+    padding-bottom: 0.4rem;
+  }
+  .cp-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(35, 26, 41, 0.35);
+    animation: cpring 2.4s ease-out infinite;
+  }
+  .cp-ring + .cp-ring { animation-delay: 1.2s; }
+  @keyframes cpring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+  .cp-name { margin-top: 1.1rem; font: 600 1.45rem/1.1 var(--system); letter-spacing: -0.01em; }
+  .cp-sub { margin-top: 0.35rem; font: 400 0.9rem/1 var(--system); color: rgba(35, 26, 41, 0.6); }
+  .cp-actions { margin-top: auto; display: flex; gap: 3.2rem; }
+  .cp-btn { display: grid; place-items: center; width: 3.3rem; height: 3.3rem; border-radius: 50%; }
+  .cp-btn svg { width: 1.5rem; height: 1.5rem; fill: #fff; }
+  .cp-no { background: #ea4a3d; }
+  .cp-yes { background: #25b95f; animation: cpnudge 2.4s ease-in-out infinite; }
+  @keyframes cpnudge { 0%, 70%, 100% { transform: none; } 78% { transform: translateY(-4px) rotate(-8deg); } 86% { transform: translateY(0) rotate(6deg); } }
+  .cp { animation: cpbuzz 2.4s ease-in-out infinite; }
+  @keyframes cpbuzz { 0%, 8%, 100% { transform: none; } 2% { transform: translateX(-2px) rotate(-0.6deg); } 4% { transform: translateX(2px) rotate(0.6deg); } 6% { transform: translateX(-1px); } }
+
+  /* The form: one field, one box to tick */
+  .su-form { width: min(100%, 31rem); margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem); }
+  .su-form[hidden] { display: none; }
+  .su-row { display: flex; gap: 0.5rem; }
+  .su-input {
+    flex: 1;
+    min-width: 0;
+    height: 3.4rem;
+    padding: 0 1.1rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 0.85rem;
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font: 500 1.05rem var(--sans);
+    letter-spacing: 0.01em;
+  }
+  .su-input::placeholder { color: rgba(255, 255, 255, 0.45); }
+  .su-input:focus { outline: none; border-color: var(--dawn-2); background: rgba(255, 255, 255, 0.09); }
+  .su-btn {
+    flex: none;
+    height: 3.4rem;
+    padding: 0 1.3rem;
+    border: 0;
+    border-radius: 0.85rem;
+    background: linear-gradient(180deg, var(--dawn-1), var(--dawn-2));
+    color: #231a29;
+    font: 650 1rem var(--sans);
+    cursor: pointer;
+    box-shadow: 0 10px 30px -12px rgba(243, 194, 159, 0.7);
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+  .su-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 34px -12px rgba(243, 194, 159, 0.85); }
+  .su-btn:disabled { opacity: 0.7; cursor: wait; transform: none; }
+  .su-ok {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    margin-top: 1rem;
+    text-align: left;
+    font-size: 0.98rem;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.82);
+    cursor: pointer;
+  }
+  .su-ok input { position: absolute; opacity: 0; width: 1.25rem; height: 1.25rem; margin: 0; }
+  .su-box {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.05rem;
+    border-radius: 0.3rem;
+    border: 1.5px solid rgba(255, 255, 255, 0.4);
+    transition: background 150ms ease, border-color 150ms ease;
+  }
+  .su-ok input:checked + .su-box {
+    border-color: var(--dawn-2);
+    background: var(--dawn-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.8 8.4l2.7 2.7 5.7-6.1' fill='none' stroke='%23231a29' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+  }
+  .su-ok input:focus-visible + .su-box { outline: 2px solid #fff; outline-offset: 2px; }
+  .su-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .su-error { min-height: 1.4em; margin-top: 0.75rem; text-align: left; font-size: 0.95rem; color: #ffb59a; }
+  .su-small { margin-top: 0.25rem; text-align: left; font-size: 0.85rem; line-height: 1.45; color: rgba(255, 255, 255, 0.5); }
+
+  .su-done { margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem); max-width: 30rem; outline: none; }
+  .su-done[hidden] { display: none; }
+  .su-no {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 480;
+    font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.8rem);
+    letter-spacing: -0.02em;
+    color: var(--dawn-1);
+  }
+  .su-done-text { margin-top: 0.75rem; font-size: 1.1rem; line-height: 1.5; color: rgba(255, 255, 255, 0.78); }
+  .su.is-done .cp-sub::after { content: ''; }
+
+  /* The giant wordmark, sitting in the sunrise */
+  .su-word {
+    margin: clamp(0.5rem, 0rem + 2vw, 2.5rem) 0 0;
+    padding-top: 0.18em;
+    text-align: center;
+    font: italic 520 clamp(6.5rem, 2rem + 21vw, 21rem)/0.9 var(--serif);
+    font-variation-settings: 'opsz' 72;
+    letter-spacing: -0.045em;
+    background: linear-gradient(180deg, #fff6ec 10%, var(--dawn-2) 75%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.08em;
+    user-select: none;
+  }
+
+  .su-foot {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    padding-block: 1.5rem 2rem;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .su-foot { position: relative; }
+  .su-foot::before {
+    content: '';
+    position: absolute;
+    inset: -0.5rem -50vw 0;
+    z-index: -1;
+    background: linear-gradient(to top, rgba(12, 11, 22, 0.92) 55%, rgba(12, 11, 22, 0));
+  }
+  .su-foot p { display: flex; align-items: center; gap: 0.5rem; }
+  .su-foot p:nth-child(2) { justify-content: center; }
+  .su-foot p:nth-child(3) { justify-content: flex-end; }
+  .su-foot a { color: #fff; font-weight: 600; }
+  .su-foot .dot { flex: none; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--dawn-2); }
+
+  @media (max-width: 640px) {
+    .su-row { flex-direction: column; }
+    .su-input { flex: none; width: 100%; }
+    .su-btn { width: 100%; }
+    .su-foot { grid-template-columns: minmax(0, 1fr); padding-top: 1rem; }
+    .su-foot p:nth-child(n) { justify-content: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cp, .cp-yes, .cp-ring { animation: none; }
+    .cp-ring { display: none; }
+  }
+</style>

@@ -1,6 +1,6 @@
 # Quincy website
 
-The site for Quincy at meetquincy.com, built with Astro. The page itself is prebuilt; a small Node server alongside it runs the beta waitlist. Settings you'll want to change are in `site.config.mjs`.
+The site for Quincy at meetquincy.com, built with Astro. The page itself is prebuilt; a small Node server alongside it saves beta sign-ups. Settings you'll want to change are in `site.config.mjs`.
 
 ## 1. Run it locally
 
@@ -28,25 +28,25 @@ Other optional variables:
 
 | Variable | What it does |
 | --- | --- |
-| `QUINCY_WEBHOOK_URL` | Each new sign-up is POSTed here as JSON (`event`, `name`, `phone`, `device`, `firstJob`, `position`, `total`, `referredBy`, `joinedAt`), so Quincy can message them on WhatsApp straight away. |
+| `QUINCY_WEBHOOK_URL` | Each new sign-up is POSTed here as JSON (`event`, `callRequested`, `phone`, `name`, `memberNo`, `founding`, `joinedAt`), so Quincy can call them on WhatsApp straight away. |
 | `QUINCY_WEBHOOK_SECRET` | Sent as `Authorization: Bearer …` with each webhook so Quincy knows it's really the site. |
 | `JOIN_RATE_LIMIT` | Sign-ups allowed per IP address every 10 minutes. Default 6. |
 
-## 3. The waitlist
+## 3. Signing up
 
-Every "Join the beta" button opens a WhatsApp-style chat with Quincy (`src/components/JoinChat.astro`). It asks for a first name, WhatsApp number, iPhone or Android, and the first thing they'd hand Quincy, then asks permission to message them. They get:
+Every "Join the beta" button scrolls to the sign-up at the bottom of the page (`src/components/CallSignup.astro`). People leave one thing, their WhatsApp number, and tick a box giving Quincy permission to call and message them on WhatsApp to set them up.
 
-- **Their place in the queue** and a **q card**: a 1080 × 1350 image with their number on the sky of the hour they joined. They can save or share it.
-- **Three golden tickets**: a link like `meetquincy.com/?t=K7Q2MX`. Each friend who joins with it moves both of them 25% closer to the front.
-- The header button changes to "You're #24" on that device, and reopening the chat shows their current place.
+- The first 50 people are **founding members**. They see "Founding member No. 07" and that Quincy will ring them. After 50, people are told they're next in line.
+- On that device the header button changes to "You're in", and the sign-up shows their status instead of the form.
+- If someone enters a number that's already on the list, they're only told it's already there.
 
-If someone types a number that's already in the queue, they're only told that number's place. Nobody else's name, card or tickets are ever shown.
+**See the list:** open `https://meetquincy.com/api/admin/export?key=YOUR_ADMIN_KEY` to download a CSV in the order people joined.
 
-**See the list:** open `https://meetquincy.com/api/admin/export?key=YOUR_ADMIN_KEY` to download a CSV in queue order.
+**Mark someone as set up:** set `invited_at` for them in Railway's database view (or run `UPDATE members SET invited_at = now() WHERE phone = '+447700900123';`). Their status then says they're in.
 
-**Let people in:** set `invited_at` for them in Railway's database view (or run `UPDATE members SET invited_at = now() WHERE phone = '+447700900123';`). Invited people leave the queue and everyone behind them moves up.
+**Have Quincy call people automatically:** set `QUINCY_WEBHOOK_URL` and each sign-up is sent to Quincy with `callRequested: true`, their number and whether they're a founding member.
 
-**Quincy's own WhatsApp number:** put it in `site.config.mjs` → `quincyWhatsApp` and the chat also offers "Or just message me on WhatsApp".
+**Quincy's own WhatsApp number:** put it in `site.config.mjs` → `quincyWhatsApp` and people are told which number will ring, so they can save it.
 
 ## 4. Quincy's voice on the personality lines
 
@@ -86,7 +86,7 @@ Upload the clip to YouTube as unlisted and put the ID (the part after `watch?v=`
 - Personality lines: `traits` at the top of `src/pages/index.astro`
 - "It speaks first" notifications: `src/data/proactive.mjs`
 - Founder note and FAQ: `src/pages/index.astro` (FAQ answers are in the `faqs` list at the top)
-- The sign-up chat's wording: `src/components/JoinChat.astro`
+- The sign-up at the bottom: `src/components/CallSignup.astro`
 - Colours, type, buttons, the phone, WhatsApp and lock screen styling: `src/styles/site.css`
 - Share image: `public/og.png` (1200 × 630)
 
