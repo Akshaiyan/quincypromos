@@ -4,9 +4,9 @@ export default {
   // Your domain, with https:// and no trailing slash.
   url: 'https://meetquincy.com',
 
-  // Tally waitlist form ID: the part after tally.so/r/ in your form's share link.
-  // Leave empty and the "Join the beta" buttons will not open a form.
-  tallyFormId: '',
+  // Optional: Quincy's own WhatsApp number, with country code, e.g. '+44 7700 900123'.
+  // When set, the sign-up chat also offers "Or just message me on WhatsApp".
+  quincyWhatsApp: '',
 
   // Optional: the ID of an unlisted YouTube demo (the part after watch?v=).
   // When set, a "Watch Quincy work" section appears under the hero.

@@ -1,4 +1,5 @@
 ---
+export const prerender = true;
 import '../styles/site.css';
 import site from '../../site.config.mjs';
 import { proactive } from '../data/proactive.mjs';
@@ -6,15 +7,15 @@ import Phone from '../components/Phone.astro';
 import Chat from '../components/Chat.astro';
 import LockScreen from '../components/LockScreen.astro';
 import Demo from '../components/Demo.astro';
+import JoinChat from '../components/JoinChat.astro';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 const title = 'Quincy: the assistant that actually gets things done';
 const description =
   'Quincy is a voice-first assistant that lives in your WhatsApp. It runs your day, speaks up before you have to ask, and checks with you before anything goes out.';
 
-const joinHref = site.tallyFormId ? `https://tally.so/r/${site.tallyFormId}` : '#join';
-if (!site.tallyFormId) {
-  console.warn('\n[quincy] site.config.mjs: tallyFormId is empty, so "Join the beta" will not open a form.\n');
-}
+const joinHref = '#join';
 const canonical = new URL('/', Astro.site).href;
 const ogImage = new URL('/og.png', Astro.site).href;
 const year = new Date().getFullYear();
@@ -129,6 +130,7 @@ const knows = [
 const traits = [
   {
     head: 'Sharp,',
+    never: 'Never smug.',
     lines: [
       { you: 'Remind me to reply to Sam.', q: 'That’s the third reminder. Want me to just draft it?' },
       { when: '23:41, unprompted', q: 'Three new emails, none urgent. I’ll bring them up at breakfast.' },
@@ -137,6 +139,7 @@ const traits = [
   },
   {
     head: 'warm',
+    never: 'Never soppy.',
     lines: [
       { you: 'That test went so badly.', q: 'One test, not the whole year. Want me to find the mark scheme so you can see where the marks went?' },
       { when: '16:30, unprompted', q: 'Mum’s birthday is Sunday. I’ll remind you tomorrow to grab a card.' },
@@ -145,6 +148,7 @@ const traits = [
   },
   {
     head: 'and a little bit cheeky.',
+    never: 'Never at your expense.',
     lines: [
       { you: 'Sort lunch. The usual.', q: 'Jollibee again? Respect. It’s in the basket.' },
       { when: '09:15, unprompted', q: 'You’re free until 2. Gym? You did say this week.' },
@@ -152,6 +156,10 @@ const traits = [
     ],
   },
 ];
+// Quincy's real voice: drop a recording called <id>.mp3 into public/voice/ (ids are sharp-1,
+// warm-2, cheeky-3 and so on) and a play button appears on that line at the next build.
+const voiceSrc = (id: string) => (existsSync(join(process.cwd(), 'public', 'voice', `${id}.mp3`)) ? `/voice/${id}.mp3` : '');
+const traitKeys = ['sharp', 'warm', 'cheeky'];
 
 const faqs = [
   {
@@ -172,7 +180,7 @@ const faqs = [
   },
   {
     q: 'When can I try it?',
-    a: 'Quincy is in early testing. Join the beta waitlist and you’ll get an email when a spot opens.',
+    a: 'Quincy is in early testing. Join the queue and Quincy will message you on WhatsApp when your spot opens. Every member gets three golden tickets, and each friend who joins with yours moves you both 25% closer to the front.',
   },
 ];
 ---
@@ -200,7 +208,6 @@ const faqs = [
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    {site.tallyFormId && <script async src="https://tally.so/widgets/embed.js"></script>}
   </head>
 
   <body>
@@ -458,17 +465,33 @@ const faqs = [
         <div class="container">
           <h2 id="voice-title" class="sr-only">Sharp, warm and a little bit cheeky.</h2>
           <div class="traits">
-            {traits.map((t) => (
+            {traits.map((t, ti) => (
               <div class="trait">
                 <p class="trait-head" aria-hidden="true">{t.head}</p>
-                <ul class="trait-lines">
-                  {t.lines.map((l) => (
-                    <li>
-                      <p class="said">{l.you ? <><span class="said-who">You</span>“{l.you}”</> : <span class="said-when">{l.when}</span>}</p>
-                      <p class="reply"><span class="reply-q" aria-hidden="true">q</span><span class="sr-only">Quincy: </span>{l.q}</p>
-                    </li>
-                  ))}
-                </ul>
+                <div class="trait-body">
+                  <p class="trait-never">{t.never}</p>
+                  <ul class="trait-lines">
+                    {t.lines.map((l, li) => {
+                      const src = voiceSrc(`${traitKeys[ti]}-${li + 1}`);
+                      return (
+                        <li>
+                          <p class="said">{l.you ? <><span class="said-who">You</span>“{l.you}”</> : <span class="said-when">{l.when}</span>}</p>
+                          <p class="reply">
+                            {src ? (
+                              <button type="button" class="reply-q reply-play" data-voice={src} aria-label="Hear Quincy say this">
+                                <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.8v8.4L12.2 8z" /></svg>
+                                <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5h2v9H5zM9 3.5h2v9H9z" /></svg>
+                              </button>
+                            ) : (
+                              <span class="reply-q" aria-hidden="true">q</span>
+                            )}
+                            <span class="sr-only">Quincy: </span>{l.q}
+                          </p>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               </div>
             ))}
           </div>
@@ -517,7 +540,7 @@ const faqs = [
         <canvas class="night-stars" data-stars aria-hidden="true"></canvas>
         <div class="container night-inner">
           <h2 id="join-title">Hand tomorrow<br />to Quincy.</h2>
-          <p class="lede night-lede">Quincy is in early testing. Join the beta waitlist and you’ll get an email when a spot opens.</p>
+          <p class="lede night-lede">Quincy is in early testing. Join the queue and Quincy will message you on WhatsApp when your spot opens.</p>
           <a class="btn btn-white" href={joinHref} data-join>Join the beta</a>
           <p class="founder">
             Built in Reading, UK, by{' '}
@@ -535,6 +558,8 @@ const faqs = [
         </footer>
       </section>
     </main>
+
+    <JoinChat />
 
     <script>
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1160,6 +1185,31 @@ const faqs = [
     </script>
 
     <script>
+      // Quincy's voice on the personality lines: one clip at a time, tap again to stop
+      const voiceButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-voice]'));
+      if (voiceButtons.length) {
+        const audio = new Audio();
+        let current: HTMLButtonElement | null = null;
+        const stop = () => {
+          audio.pause();
+          current?.classList.remove('is-playing');
+          current?.setAttribute('aria-label', 'Hear Quincy say this');
+          current = null;
+        };
+        audio.addEventListener('ended', stop);
+        voiceButtons.forEach((b) => b.addEventListener('click', () => {
+          if (current === b) { stop(); return; }
+          stop();
+          current = b;
+          b.classList.add('is-playing');
+          b.setAttribute('aria-label', 'Stop');
+          audio.src = b.dataset.voice ?? '';
+          audio.play().catch(stop);
+        }));
+      }
+    </script>
+
+    <script>
       // Reach: a request types out, the tools it needs light up in order, Quincy replies
       const reach = document.querySelector<HTMLElement>('[data-reach]');
       if (reach) {
@@ -1261,18 +1311,6 @@ const faqs = [
       }
     </script>
 
-    <script is:inline define:vars={{ formId: site.tallyFormId }}>
-      if (formId) {
-        document.querySelectorAll('[data-join]').forEach((el) => {
-          el.addEventListener('click', (e) => {
-            if (window.Tally && typeof window.Tally.openPopup === 'function') {
-              e.preventDefault();
-              window.Tally.openPopup(formId, { layout: 'modal', width: 440 });
-            }
-          });
-        });
-      }
-    </script>
   </body>
 </html>
 
@@ -1926,7 +1964,26 @@ const faqs = [
   }
   .trait:nth-child(2) .trait-head { color: #9b7a72; }
   .trait:nth-child(3) .trait-head { color: var(--ink-faint); }
+  .trait-never {
+    padding-top: 1rem;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(1.1rem, 1rem + 0.3vw, 1.3rem);
+    color: var(--ink-faint);
+  }
   .trait-lines { list-style: none; margin: 0; padding: 0; }
+  .reply-play {
+    border: 0;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 200ms ease, background 200ms ease;
+  }
+  .reply-play:hover { transform: scale(1.08); }
+  .reply-play svg { width: 0.8rem; height: 0.8rem; fill: #fff; }
+  .reply-play .i-pause, .reply-play.is-playing .i-play { display: none; }
+  .reply-play.is-playing .i-pause { display: block; }
+  .reply-play.is-playing { background: #9b7a72; box-shadow: 0 0 0 5px rgba(155, 122, 114, 0.2); }
+  .reply-play:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .trait-lines li {
     padding-block: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
     border-bottom: 1px solid var(--line);
