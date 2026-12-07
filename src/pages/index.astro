@@ -50,7 +50,6 @@ const reelChat = [
   { from: 'me' as const, text: 'Send it', t: '11:31', step: 'b2' },
   { from: 'q' as const, text: 'Sent.', t: '11:31', step: 'b3' },
   { from: 'me' as const, text: 'Sort lunch. The usual', t: '12:28', step: 'c0' },
-  { from: 'q' as const, steps: ['Opening the delivery site', 'Finding Jollibee', 'Adding your usual', 'Basket ready'], t: '12:28', step: 'c1' },
   { from: 'q' as const, shot: 'basket' as const, text: 'Jollibee again? Respect. Your usual’s in the basket. Shall I pay?', t: '12:29', buttons: ['Pay £9.47', 'Not yet'], step: 'c2' },
   { from: 'me' as const, text: 'Pay £9.47', t: '12:29', step: 'c3' },
   { from: 'q' as const, text: 'Paid. Arriving at 12:55.', t: '12:29', step: 'c4' },
@@ -58,7 +57,6 @@ const reelChat = [
   { from: 'q' as const, text: 'Friday, 10 till 12. It’s in your calendar, and the formula booklet’s printing now.', t: '15:41', step: 'e1' },
   { from: 'q' as const, text: 'Sam’s asking if you’re still on for the cinema at 7. Want me to say yes and get tickets?', t: '17:35', buttons: ['Yes, book it', 'Not tonight'], step: 'f0' },
   { from: 'me' as const, text: 'Yes, book it', t: '17:36', step: 'f1' },
-  { from: 'q' as const, steps: ['Checking showtimes', 'Finding two seats together', 'Seats held for 10 minutes'], t: '17:36', step: 'f2' },
   { from: 'q' as const, shot: 'seats' as const, text: 'Two together at 19:10, Screen 4. £21.98 for both. Pay?', t: '17:37', buttons: ['Pay £21.98', 'Change seats'], step: 'f3' },
   { from: 'me' as const, text: 'Pay £21.98', t: '17:37', step: 'f4' },
   { from: 'q' as const, doc: { name: 'Cinema tickets.pdf', meta: '2 pages · PDF' }, text: 'Booked, and I’ve told Sam you’re in.', t: '17:38', step: 'f5' },
@@ -92,7 +90,6 @@ const asks = [
 // How it works: one voice note, followed through all four verbs
 const howChat = [
   { from: 'me' as const, voice: '0:08', text: 'Sam’s birthday’s on Saturday. Can you sort dinner for the six of us? Somewhere nice, but not too pricey.', t: '18:40', step: 'h1' },
-  { from: 'q' as const, steps: ['Checking what Sam likes', 'Finding tables for six on Saturday', 'Comparing menus and prices', 'Drafting a message for the group'], t: '18:40', step: 'h2' },
   { from: 'q' as const, text: 'Hanok Kitchen, Saturday at 19:30, table for six. About £22 a head. Book it and send the details to the group?', t: '18:41', buttons: ['Book it', 'Change time'], step: 'h3' },
   { from: 'me' as const, text: 'Book it', t: '18:41', step: 'h4' },
   { from: 'q' as const, text: 'Booked, and the group knows. I’ve saved Sam’s birthday too, so I’ll remind you a week before next year.', t: '18:41', step: 'h5' },
@@ -709,19 +706,6 @@ const faqs = [
           await wait(300); if (!ok()) return;
           el.classList.add('is-read');
         };
-        // A live progress bubble: each step spins, then ticks
-        const steps = (step: string, ms: number): Act => async (a, ok) => {
-          const items = Array.from($(step).querySelectorAll<HTMLElement>('.wa-step'));
-          if (!a) { items.forEach((it) => it.classList.add('is-on', 'is-done')); reveal(step, false); return; }
-          items[0].classList.add('is-on');
-          reveal(step, true);
-          for (let k = 0; k < items.length; k++) {
-            if (k > 0) grow(() => items[k].classList.add('is-on'));
-            await wait(ms); if (!ok()) return;
-            items[k].classList.add('is-done');
-            await wait(180); if (!ok()) return;
-          }
-        };
         // A notification banner for things Quincy starts
         const banner = (text: string, ms: number): Act => async (a, ok) => {
           if (!a) return;
@@ -790,7 +774,7 @@ const faqs = [
           },
           { // 12:28 It sorts lunch
             ms: 10900,
-            acts: [skyTo('midday', 1000, '12:28'), show('c0'), pause(500), read('c0'), steps('c1', 650), at('12:29'), type(700), show('c2'), pause(1700), tap('c2', 0), show('c3'), pause(400), read('c3'), type(900), show('c4'), pause(2000)],
+            acts: [skyTo('midday', 1000, '12:28'), show('c0'), pause(500), read('c0'), type(3800), at('12:29'), show('c2'), pause(1700), tap('c2', 0), show('c3'), pause(400), read('c3'), type(900), show('c4'), pause(2000)],
           },
           { // 15:40 It sees what you see
             ms: 7800,
@@ -798,7 +782,7 @@ const faqs = [
           },
           { // 17:35 It keeps up with your mates (unprompted)
             ms: 14800,
-            acts: [skyTo('golden', 1200, '17:35'), banner('Sam’s asking if you’re still on for the cinema at 7.', 2000), show('f0'), pause(1500), tap('f0', 0), at('17:36'), show('f1'), pause(400), read('f1'), steps('f2', 700), at('17:37'), type(600), show('f3'), pause(1800), tap('f3', 0), show('f4'), pause(400), read('f4'), type(1000), at('17:38'), show('f5'), pause(2200)],
+            acts: [skyTo('golden', 1200, '17:35'), banner('Sam’s asking if you’re still on for the cinema at 7.', 2000), show('f0'), pause(1500), tap('f0', 0), at('17:36'), show('f1'), pause(400), read('f1'), type(3200), at('17:37'), show('f3'), pause(1800), tap('f3', 0), show('f4'), pause(400), read('f4'), type(1000), at('17:38'), show('f5'), pause(2200)],
           },
           { // 23:00 It runs your home
             ms: 10700,
@@ -1096,26 +1080,17 @@ const faqs = [
             await wait(900); if (!ok()) return;
             for (const f of facts) { f.classList.add('is-on'); await wait(260); if (!ok()) return; }
           },
-          // Plans: each step spins, then ticks, in the chat and in the plan at the same time
+          // Plans: the chat just shows typing… while the plan ticks through, step by step
           async (a, ok) => {
-            const chatSteps = Array.from($('h2').querySelectorAll<HTMLElement>('.wa-step'));
             const rows = Array.from(panels[1].querySelectorAll<HTMLElement>('.plan li'));
-            if (!a) {
-              chatSteps.forEach((st) => st.classList.add('is-on', 'is-done'));
-              rows.forEach((r) => r.classList.add('is-done'));
-              reveal('h2', false);
-              return;
-            }
-            await typing(800, ok); if (!ok()) return;
-            chatSteps[0].classList.add('is-on');
-            reveal('h2', true);
-            for (let k = 0; k < rows.length; k++) {
-              if (k > 0) grow(() => chatSteps[k].classList.add('is-on'));
-              rows[k].classList.add('is-doing');
-              await wait(1050); if (!ok()) return;
-              chatSteps[k].classList.add('is-done');
-              rows[k].classList.remove('is-doing');
-              rows[k].classList.add('is-done');
+            if (!a) { rows.forEach((r) => r.classList.add('is-done')); return; }
+            status.textContent = 'typing…';
+            status.classList.add('is-typing');
+            for (const r of rows) {
+              r.classList.add('is-doing');
+              await wait(1150); if (!ok()) return;
+              r.classList.remove('is-doing');
+              r.classList.add('is-done');
               await wait(200); if (!ok()) return;
             }
           },
@@ -1129,7 +1104,7 @@ const faqs = [
               clock.textContent = '18:41';
               return;
             }
-            await typing(900, ok); if (!ok()) return;
+            await typing(700, ok); if (!ok()) return;
             clock.textContent = '18:41';
             reveal('h3', true);
             for (const c of cards) { await wait(350); if (!ok()) return; c.classList.add('is-on'); }
