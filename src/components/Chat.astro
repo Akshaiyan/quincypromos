@@ -1,0 +1,147 @@
+---
+// A WhatsApp-style chat with Quincy. Messages stagger in when an ancestor gets .is-active,
+// or are revealed one by one by the hero story (data-step).
+interface Item {
+  day?: string;
+  from?: 'me' | 'q';
+  text?: string;
+  t?: string;
+  voice?: string;
+  call?: string;
+  callLabel?: string;
+  image?: boolean;
+  doc?: { name: string; meta: string };
+  shot?: 'basket' | 'seats';
+  steps?: string[];
+  buttons?: string[];
+  step?: string;
+}
+interface Props { items: Item[]; label?: string }
+const { items, label = 'Chat with Quincy' } = Astro.props;
+
+// Deterministic waveform so every build looks the same
+const bars = (seed: string, n = 30) => {
+  let h = 0;
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return Array.from({ length: n }, (_, i) => {
+    h = (h * 1103515245 + 12345) >>> 0;
+    const v = 0.25 + ((h >>> 8) % 1000) / 1000 * 0.75;
+    const shape = Math.sin((i / (n - 1)) * Math.PI) * 0.45 + 0.55;
+    return Math.round(v * shape * 100);
+  });
+};
+
+let prev: string | undefined;
+const rows = items.map((item, i) => {
+  const tail = !item.day && item.from !== prev;
+  prev = item.day ? undefined : item.from;
+  return { ...item, i, tail };
+});
+---
+
+<ol class="wa-chat" aria-label={label}>
+  {rows.map((m) => {
+    if (m.day) return <li class="msg wa-day" style={`--i:${m.i}`} data-step={m.step}><span>{m.day}</span></li>;
+    const side = m.from === 'me' ? 'wa-out' : 'wa-in';
+    const who = m.from === 'me' ? 'You' : 'Quincy';
+    const kind = [
+      m.tail ? 'wa-tail' : '',
+      m.voice ? 'wa-voice' : '',
+      m.call ? 'wa-call' : '',
+      m.image ? 'wa-has-image' : '',
+      m.doc ? 'wa-has-doc' : '',
+      m.shot ? 'wa-has-shot' : '',
+      m.steps ? 'wa-has-steps' : '',
+    ].filter(Boolean).join(' ');
+    const seatRows = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+    const taken = new Set(['A3', 'A4', 'B5', 'B6', 'C2', 'C3', 'C9', 'D4', 'D5', 'D6', 'E1', 'E8', 'F3', 'F4', 'G6', 'G7']);
+    return (
+      <li class={`msg wa-row ${side}`} style={`--i:${m.i}`} data-step={m.step}>
+        <div class={`wa-bubble ${kind}`}>
+          <span class="sr-only">{who}{m.voice ? ', voice note' : ''}{m.image ? ', photo' : ''}{m.doc ? `, file ${m.doc.name}` : ''}{m.call ? `, ${m.callLabel ?? 'voice call'}` : ''}: </span>
+          {m.image && (
+            <span class="wa-image" aria-hidden="true">
+              <span class="wa-paper">
+                <b>Q3</b><i></i><i></i><i class="short"></i><b>Q4</b><i></i><i></i><i class="short"></i><i></i>
+              </span>
+            </span>
+          )}
+          {m.shot === 'basket' && (
+            <span class="wa-shot" aria-hidden="true">
+              <span class="shot-bar"><i></i><i></i><i></i><span class="shot-url">checkout</span></span>
+              <span class="shot-page">
+                <b class="shot-h">Your basket</b>
+                <small class="shot-sub">Jollibee, Reading. 25 to 35 min</small>
+                <span class="shot-row"><span>2-piece chicken meal</span><span>£6.79</span></span>
+                <span class="shot-row"><span>Large fries</span><span>£1.49</span></span>
+                <span class="shot-row shot-muted"><span>Delivery</span><span>£1.19</span></span>
+                <span class="shot-row shot-total"><span>Total</span><span>£9.47</span></span>
+                <span class="shot-cta">Pay £9.47</span>
+              </span>
+            </span>
+          )}
+          {m.shot === 'seats' && (
+            <span class="wa-shot" aria-hidden="true">
+              <span class="shot-bar"><i></i><i></i><i></i><span class="shot-url">choose seats</span></span>
+              <span class="shot-page">
+                <b class="shot-h">Screen 4, 19:10</b>
+                <span class="shot-screen"></span>
+                <span class="seat-grid">
+                  {seatRows.map((r) => Array.from({ length: 10 }, (_, c) => {
+                    const id = `${r}${c + 1}`;
+                    const cls = id === 'F7' || id === 'F8' ? 'seat is-mine' : taken.has(id) ? 'seat is-taken' : 'seat';
+                    return <i class={cls}></i>;
+                  }))}
+                </span>
+                <span class="shot-row shot-total"><span>F7, F8</span><span>£21.98</span></span>
+              </span>
+            </span>
+          )}
+          {m.steps && (
+            <span class="wa-steps" aria-hidden="true">
+              {m.steps.map((st, k) => <span class="wa-step" data-k={k}><span class="st-ic"></span>{st}</span>)}
+            </span>
+          )}
+          {m.doc && (
+            <span class="wa-doc" aria-hidden="true">
+              <span class="wa-doc-icon">PDF</span>
+              <span class="wa-doc-text"><b>{m.doc.name}</b><small>{m.doc.meta}</small></span>
+            </span>
+          )}
+          {m.call && (
+            <span class="wa-call-row">
+              <span class="wa-call-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" /></svg>
+              </span>
+              <span class="wa-call-text" aria-hidden="true">
+                <b data-call-label={m.callLabel ?? 'Voice call'}>{m.callLabel ?? 'Voice call'}</b>
+                <small data-call-dur={m.call}>{m.call}</small>
+              </span>
+            </span>
+          )}
+          {m.voice && (
+            <span class="wa-voice-row" aria-hidden="true">
+              <svg class="wa-play" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" /></svg>
+              <span class="wa-wave">
+                {bars(m.text ?? '').map((h, b) => <i style={`height:${h}%;--b:${b}`}></i>)}
+              </span>
+            </span>
+          )}
+          {m.voice && <span class="wa-dur" aria-hidden="true" data-dur={m.voice}>{m.voice}</span>}
+          {m.text && <span class={m.voice ? 'wa-transcript' : 'wa-text'}>{m.text}</span>}
+          <span class="wa-meta" aria-hidden="true">
+            {m.t}
+            {m.from === 'me' && (
+              <svg class="wa-ticks" viewBox="0 0 18 11"><path d="M1 5.8l3.1 3.1L11 1.6M7.4 8.6l.6.5L15 1.6" /></svg>
+            )}
+          </span>
+        </div>
+        {m.buttons && (
+          <div class="wa-buttons" aria-hidden="true">
+            {m.buttons.map((b, n) => <span class="wa-button" data-button={n}>{b}</span>)}
+          </div>
+        )}
+      </li>
+    );
+  })}
+</ol>

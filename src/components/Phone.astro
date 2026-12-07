@@ -1,0 +1,43 @@
+---
+// A phone showing Quincy's WhatsApp chat. Put a <Chat /> in the slot.
+interface Props { time?: string; dark?: boolean; class?: string }
+const { time = '12:30', dark = false, class: className = '' } = Astro.props;
+---
+
+<div class={`phone${dark ? ' is-dark' : ''} ${className}`} data-phone>
+  <div class="phone-screen">
+    <div class="phone-status" aria-hidden="true">
+      <span class="phone-clock" data-phone-time>{time}</span>
+      <span class="phone-island"></span>
+      <span class="phone-icons">
+        <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0" width="3" height="12" rx="1" /></svg>
+        <svg viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45" /><rect x="2.5" y="2.5" width="16" height="7" rx="1.6" /><rect x="23.6" y="4" width="1.6" height="4" rx=".8" opacity=".45" /></svg>
+      </span>
+    </div>
+
+    <div class="wa-head">
+      <svg class="wa-back" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" /></svg>
+      <span class="wa-avatar" aria-hidden="true">q</span>
+      <span class="wa-who">
+        <span class="wa-name">Quincy</span>
+        <span class="wa-status" data-phone-status>online</span>
+      </span>
+      <span class="wa-actions" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5" /><path d="M15.5 10.5l6-3.5v10l-6-3.5" /></svg>
+        <svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" /></svg>
+      </span>
+    </div>
+
+    <div class="wa-body" data-chat>
+      <slot />
+    </div>
+
+    <div class="wa-input" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+      <span class="wa-field">Message</span>
+      <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>
+    </div>
+
+    <slot name="overlay" />
+  </div>
+</div>
