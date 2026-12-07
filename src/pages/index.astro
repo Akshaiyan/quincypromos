@@ -125,6 +125,34 @@ const knows = [
   ['Recruiter emails', 'Draft, never send'],
 ];
 
+// Personality: the headline is split into three columns, each with Quincy's own lines
+const traits = [
+  {
+    head: 'Sharp,',
+    lines: [
+      { you: 'Remind me to reply to Sam.', q: 'That’s the third reminder. Want me to just draft it?' },
+      { when: '23:41, unprompted', q: 'Three new emails, none urgent. I’ll bring them up at breakfast.' },
+      { you: 'Just send the recruiter a yes.', q: 'You asked me to always let you check those first. Here’s the draft, it’s two lines.' },
+    ],
+  },
+  {
+    head: 'warm',
+    lines: [
+      { you: 'That test went so badly.', q: 'One test, not the whole year. Want me to find the mark scheme so you can see where the marks went?' },
+      { when: '16:30, unprompted', q: 'Mum’s birthday is Sunday. I’ll remind you tomorrow to grab a card.' },
+      { you: 'I’m so behind on everything.', q: 'You’re not. Only three things are due this week. Want me to plan them around your lessons?' },
+    ],
+  },
+  {
+    head: 'and a little bit cheeky.',
+    lines: [
+      { you: 'Sort lunch. The usual.', q: 'Jollibee again? Respect. It’s in the basket.' },
+      { when: '09:15, unprompted', q: 'You’re free until 2. Gym? You did say this week.' },
+      { you: 'Night, Quincy.', q: 'Lights off. Wake-up call at 7:50. Don’t make me ring twice.' },
+    ],
+  },
+];
+
 const faqs = [
   {
     q: 'Do I need to download an app?',
@@ -425,67 +453,24 @@ const faqs = [
         </div>
       </section>
 
-      <!-- Personality -->
+      <!-- Personality: the headline heads three columns of Quincy's own lines -->
       <section class="voice" aria-labelledby="voice-title">
         <div class="container">
-          <h2 id="voice-title" class="center">Sharp, warm<br /><span class="soft">and a little bit cheeky.</span></h2>
-          <p class="lede center voice-lede">
-            Quincy has a personality, not a script. Think of the best assistant you’ve ever had: two steps ahead, and honest
-            when it counts.
-          </p>
-          <div class="pcards">
-            <article class="pcard sky" style="--top:#4d5d95;--mid:#e79b76;--low:#f8d19b">
-              <div class="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-              <div class="pcard-chat chat-float is-active">
-                <Chat items={[
-                  { from: 'me', text: 'Remind me to reply to Sam', t: '17:02' },
-                  { from: 'q', text: 'That’s the third reminder. Want me to draft it instead?', t: '17:02', buttons: ['Draft it'] },
-                ]} />
+          <h2 id="voice-title" class="sr-only">Sharp, warm and a little bit cheeky.</h2>
+          <div class="traits">
+            {traits.map((t) => (
+              <div class="trait">
+                <p class="trait-head" aria-hidden="true">{t.head}</p>
+                <ul class="trait-lines">
+                  {t.lines.map((l) => (
+                    <li>
+                      <p class="said">{l.you ? <><span class="said-who">You</span>“{l.you}”</> : <span class="said-when">{l.when}</span>}</p>
+                      <p class="reply"><span class="reply-q" aria-hidden="true">q</span><span class="sr-only">Quincy: </span>{l.q}</p>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div class="pcard-caption">
-                <h3>It nudges, then helps.</h3>
-                <p>Reminders that turn into done things.</p>
-              </div>
-            </article>
-            <article class="pcard sky" style="--top:#8ea5d8;--mid:#f0bea9;--low:#fbe1c7">
-              <div class="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-              <div class="pcard-chat chat-float is-active">
-                <Chat items={[
-                  { from: 'q', text: 'You’re free until 2. Gym? You did say this week.', t: '09:15' },
-                  { from: 'me', voice: '0:02', text: 'Fine. Book the 11:00 class.', t: '09:16' },
-                ]} />
-              </div>
-              <div class="pcard-caption">
-                <h3>It holds you to your word.</h3>
-                <p>The plans you mention in passing don’t quietly disappear.</p>
-              </div>
-            </article>
-            <article class="pcard pcard-dark sky" style="--top:#2f2d5c;--mid:#5b4a7d;--low:#94708f">
-              <div class="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-              <div class="pcard-chat chat-float is-active">
-                <Chat items={[
-                  { from: 'q', text: 'It’s late. Three new emails, none urgent. I’ll bring them up at breakfast.', t: '23:41' },
-                  { from: 'me', text: 'legend', t: '23:41' },
-                ]} />
-              </div>
-              <div class="pcard-caption">
-                <h3>It knows what can wait.</h3>
-                <p>Not every ping deserves your attention. Quincy decides which ones do.</p>
-              </div>
-            </article>
-            <article class="pcard sky" style="--top:#9cb8e4;--mid:#d9e4f1;--low:#f4eee6">
-              <div class="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-              <div class="pcard-chat chat-float is-active">
-                <Chat items={[
-                  { from: 'me', text: 'Just send the recruiter a yes', t: '11:02' },
-                  { from: 'q', text: 'You told me to always let you check recruiter emails first. Here’s the draft, it’s two lines.', t: '11:02', buttons: ['Looks good, send'] },
-                ]} />
-              </div>
-              <div class="pcard-caption">
-                <h3>It keeps your rules.</h3>
-                <p>Even on the days you’d rather it didn’t.</p>
-              </div>
-            </article>
+            ))}
           </div>
         </div>
       </section>
@@ -1920,34 +1905,63 @@ const faqs = [
     .plan li.is-doing .st, .st-wait::before { animation: none; }
   }
 
-  /* ---------- Personality cards ---------- */
+  /* ---------- Personality: three columns under one split headline ---------- */
   .voice { padding-bottom: var(--section); }
-  .voice-lede { margin-top: 1.25rem; }
-  .pcards {
+  .traits {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(1.5rem, 3.5vw, 3.5rem);
   }
-  .pcard {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 3rem;
-    min-height: 34rem;
-    padding: clamp(1.5rem, 3vw, 2.5rem);
-    border-radius: 1.75rem;
-    overflow: hidden;
+  .trait { display: grid; grid-template-rows: subgrid; grid-row: span 2; }
+  .trait-head {
+    align-self: end;
+    padding-bottom: clamp(1.25rem, 1rem + 1vw, 2rem);
+    border-bottom: 1.5px solid var(--ink);
+    font-family: var(--serif);
+    font-size: clamp(2.6rem, 1.4rem + 3.6vw, 4.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    font-variation-settings: 'opsz' 72;
+    text-wrap: balance;
   }
-  .pcard-chat { width: min(100%, 21rem); margin-inline: auto; }
-  .pcard-caption h3 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); }
-  .pcard-caption p { margin-top: 0.5rem; color: var(--ink-soft); max-width: 22em; }
-  .pcard-dark .pcard-caption { color: #fff; }
-  .pcard-dark .pcard-caption p { color: rgba(255, 255, 255, 0.78); }
+  .trait:nth-child(2) .trait-head { color: #9b7a72; }
+  .trait:nth-child(3) .trait-head { color: var(--ink-faint); }
+  .trait-lines { list-style: none; margin: 0; padding: 0; }
+  .trait-lines li {
+    padding-block: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .said { font-size: 0.95rem; color: var(--ink-soft); margin-bottom: 0.7rem; }
+  .said-who { font-weight: 650; color: var(--ink); margin-right: 0.45rem; }
+  .said-when { font-weight: 600; color: var(--ink-faint); }
+  .reply {
+    position: relative;
+    padding-left: 2.35rem;
+    font-family: var(--serif);
+    font-size: clamp(1.3rem, 1.1rem + 0.55vw, 1.65rem);
+    line-height: 1.24;
+    letter-spacing: -0.012em;
+    font-variation-settings: 'opsz' 30;
+    text-wrap: pretty;
+  }
+  .reply-q {
+    position: absolute;
+    left: 0;
+    top: 0.12em;
+    display: grid;
+    place-items: center;
+    width: 1.55rem;
+    height: 1.55rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font: italic 520 0.95rem/1 var(--serif);
+    padding-bottom: 0.15rem;
+  }
 
-  @media (max-width: 860px) {
-    .pcards { grid-template-columns: minmax(0, 1fr); }
-    .pcard { min-height: 28rem; }
+  @media (max-width: 900px) {
+    .traits { grid-template-columns: minmax(0, 1fr); row-gap: 3rem; }
+    .trait { grid-template-rows: auto; grid-row: auto; }
   }
 
   /* ---------- Scene label (hero) ---------- */
