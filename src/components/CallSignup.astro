@@ -357,6 +357,19 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       field?.focus();
     };
 
+    // The reward for signing up: a moment to read the welcome, then a slow glide down into the sunrise
+    const riseAfter = () => {
+      const l = lenis();
+      if (still || !l) return;
+      window.setTimeout(() => {
+        l.scrollTo(end, {
+          offset: end.offsetHeight - window.innerHeight,
+          duration: 6.5,
+          easing: (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2),
+        });
+      }, 2600);
+    };
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       error.textContent = '';
@@ -374,6 +387,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
         if (res.status === 422) return fail(out.error ?? 'Check your number and try again.', out.field === 'consent' ? consent : phone);
         if (!res.ok) return fail(out.error ?? 'That didn’t go through. Try again in a minute.');
         if (out.existing) {
+          riseAfter();
           showDone(
             out.invited ? 'You’re already in.' : 'You’re already on the list.',
             out.invited ? 'Your invite went to that number. Check WhatsApp.' : `You’ll get a WhatsApp message on that number when your spot opens.${fromLine}`,
@@ -382,6 +396,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
         }
         store.set(out.id);
         showMember(out as Status);
+        riseAfter();
       } catch {
         fail('You look offline. Check your connection and try again.');
       } finally {
@@ -452,6 +467,19 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
     padding: clamp(5rem, 4rem + 4vw, 7rem) clamp(1.25rem, 4vw, 4.5rem) clamp(3rem, 2rem + 3vw, 5rem);
   }
   .su-stage > .su-stars { opacity: 0.8; transition: opacity 2.4s ease; }
+  /* first light on the horizon: a hint that the page goes on */
+  .su-stage::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -20vh;
+    z-index: 0;
+    width: min(1300px, 160vw);
+    height: 40vh;
+    translate: -50% 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(243, 194, 159, 0.22), rgba(185, 140, 166, 0.08) 50%, transparent 75%);
+  }
   .su-haze { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
   .su-haze i {
     position: absolute;
@@ -866,7 +894,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
 
   /* ================= scene 2: the sunrise ================= */
   .su-end { position: relative; }
-  .su.is-armed .su-end { height: 260vh; }
+  .su.is-armed .su-end { height: 210vh; }
   .su-end-stage {
     --p: 1;
     --S: min(64vw, 66svh);
@@ -1061,7 +1089,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
   .su-foot .dot { flex: none; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor; }
 
   @media (max-width: 760px) {
-    .su.is-armed .su-end { height: 220vh; }
+    .su.is-armed .su-end { height: 180vh; }
     .su-end-stage { --horizon: 70%; --S: min(92vw, 52svh); }
     .su-foot { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
     .su-foot p:nth-child(n) { justify-content: flex-start; }
