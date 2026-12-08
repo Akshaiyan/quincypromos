@@ -110,7 +110,8 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
             <span class="su-box" aria-hidden="true"></span>
             <span>Email me about the Quincy beta.</span>
           </label>
-          <input type="text" name="website" class="su-hp" tabindex="-1" autocomplete="off" aria-hidden="true" data-call-hp />
+          <!-- spam trap: a name AutoFill and password managers don't recognise, so only bots fill it -->
+          <input type="text" name="q_trap_7x" class="su-hp" tabindex="-1" autocomplete="off" aria-hidden="true" data-lpignore="true" data-1p-ignore data-bwignore="true" data-form-type="other" data-call-hp />
           <p class="su-error" role="alert" data-call-error></p>
           <p class="su-small">We’re letting people in in small batches. Your email is only used for the Quincy beta, and it’s deleted if you ask.</p>
         </form>
