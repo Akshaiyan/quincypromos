@@ -17,6 +17,9 @@
   --section: clamp(5rem, 3.5rem + 7vw, 9.5rem);
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+@media (max-width: 640px) {
+  :root { --section: 4.25rem; }
+}
 
 *,
 *::before,

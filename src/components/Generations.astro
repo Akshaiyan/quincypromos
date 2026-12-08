@@ -238,10 +238,32 @@
   .gen.is-in .q-glow { animation: gglow 4s ease-in-out infinite alternate; }
   @keyframes gglow { to { opacity: 0.6; transform: scale(1.08); } }
 
+  /* phones and tablets: the four old ways side by side in pairs, then Quincy across the full width */
   @media (max-width: 900px) {
-    .steps { grid-template-columns: 1fr; gap: 2.25rem; max-width: 26rem; }
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.9rem clamp(0.75rem, 3vw, 1.25rem);
+      max-width: 36rem;
+      margin-top: 2.5rem;
+    }
     .step { padding-top: 0; }
-    .tile, .tile-q { aspect-ratio: 16 / 10; }
+    .step.is-q { grid-column: 1 / -1; }
+    .tile-q { aspect-ratio: 16 / 9; justify-content: center; }
+    .is-q .did { max-width: none; }
+  }
+  @media (max-width: 560px) {
+    .tile { margin-top: 0.7rem; border-radius: 0.9rem; }
+    .tile-cli { padding: 0.7rem; font-size: 0.64rem; }
+    .win { width: 86%; font-size: 0.66rem; }
+    .mini-phone { width: 60%; height: 90%; padding: 0.6rem 0.45rem; gap: 0.4rem; font-size: 0.62rem; border-width: 3px; }
+    .tile-chat { padding: 0.65rem; gap: 0.4rem; }
+    .b { font-size: 0.64rem; }
+    .tile-q { padding: 1rem; }
+    .tile-q .b { font-size: 0.8rem; }
+    .step h3 { margin-top: 0.8rem; font-size: 1.15rem; }
+    .did { font-size: 0.9rem; }
+    .is-q h3 { font-size: 1.7rem; }
+    .is-q .did { font-size: 1rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .caret, .q-av i, .q-call, .q-glow, .tap { animation: none !important; }

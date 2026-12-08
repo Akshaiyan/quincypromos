@@ -279,6 +279,26 @@ const memory = ['Sam: best friend, cinema on Fridays', 'Stats test, Friday 10am'
     .pillars { grid-template-columns: 1fr; gap: 3rem; max-width: 30rem; }
     .mcp { grid-template-columns: 1fr; }
   }
+  @media (max-width: 560px) {
+    .pillars { gap: 2.5rem; margin-top: 2.5rem; }
+    .art { aspect-ratio: 16 / 10; border-radius: 1.1rem; }
+    .pillar h3 { margin-top: 1.1rem; }
+    .vs { margin-top: 0.8rem; gap: 0.6rem; }
+    .vs div { grid-template-columns: 4rem 1fr; gap: 0.6rem; }
+    .vs dd { font-size: 0.95rem; }
+    .lock-time { font-size: 2.2rem; }
+    .lock-call { margin-top: 0.8rem; }
+    .node { --r: 4.6rem; width: 2.4rem; height: 2.4rem; margin: -1.2rem 0 0 -1.2rem; }
+    .hub { width: 3.6rem; height: 3.6rem; font-size: 2rem; }
+    .art-yours { padding: 1rem; gap: 0.75rem; }
+    .mem li { font-size: 0.75rem; padding: 0.3rem 0.6rem; }
+    .mcp { margin-top: 3rem; padding: 1.35rem 1.1rem 1.1rem; gap: 1.75rem; border-radius: 1.3rem; }
+    .mcp-text p { font-size: 1rem; }
+    .term { font-size: 0.76rem; line-height: 1.5; border-radius: 0.9rem; }
+    .t-body { padding: 0.9rem 0.9rem 1rem; gap: 0.55rem; }
+    .t-note { padding-left: 0; }
+    .ow-coda { margin-top: 2.75rem; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .node, .eng-slot span, .lc-av i, .lock-call { animation: none !important; }
   }

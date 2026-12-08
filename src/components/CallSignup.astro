@@ -184,6 +184,8 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
     const pointer = { tx: 0, ty: 0, x: 0, y: 0 };
     let tilt = 0;
 
+    // on phones the way in is shorter and less blurred, so the headline above stays readable
+    const narrow = window.matchMedia('(max-width: 640px)');
     const frame = (now: number) => {
       raf = 0;
       const t = t0 < 0 ? 0 : (now - t0) / 1000;
@@ -200,7 +202,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       // the way in: drifting down out of the haze, turning, until it faces you
       const ey = outCubic(e);
       const er = outCubic(e);
-      let y = (1 - ey) * -0.5 * window.innerHeight;
+      let y = (1 - ey) * (narrow.matches ? -0.14 : -0.5) * window.innerHeight;
       let rx = (1 - ey) * 34;
       let ry = (1 - er) * spin;
       let rz = (1 - ey) * -14;
@@ -227,7 +229,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
 
       body.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
       wrap.style.opacity = String(clamp(e / 0.12));
-      wrap.style.filter = e < 0.3 ? `blur(${((1 - e / 0.3) * 12).toFixed(2)}px)` : '';
+      wrap.style.filter = e < 0.3 ? `blur(${((1 - e / 0.3) * (narrow.matches ? 5 : 12)).toFixed(2)}px)` : '';
       glow.style.transform = `translateY(${y.toFixed(2)}px) rotate(${rz.toFixed(2)}deg)`;
       floor.style.opacity = String((ey * (0.75 - fy / 40)).toFixed(3));
       floor.style.transform = `translateX(-50%) scale(${(0.6 + 0.4 * ey - fy / 120).toFixed(3)})`;
@@ -806,6 +808,10 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
     transition: opacity 0.9s ease, transform 1.1s var(--ease);
     transition-delay: calc(var(--t) * var(--speed));
   }
+  /* on phones the form comes up quickly: people arrive here ready to type */
+  @media (max-width: 640px) {
+    .su.is-in .su-rise { transition-delay: calc(1.2s * var(--speed)); }
+  }
   /* the screen switches on: a white flash, then the call */
   .su.is-awake .cp-off { opacity: 0; transition: opacity 0.6s ease; }
   .su.is-awake .cp-flash { animation: cpflash 1s ease-out both; }
@@ -904,13 +910,18 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
   @media (max-width: 1079px) {
     .su-side { text-align: left; }
   }
+  /* phones: headline, phone and form all fit on one screen */
   @media (max-width: 640px) {
-    .cp-stage { --ph: clamp(22rem, 56svh, 30rem); }
+    .su-stage { padding: 3.5rem 1.25rem 2.5rem; align-items: start; }
+    .su-grid { gap: 1.6rem; }
+    .su-title { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.1rem); }
+    .cp-stage { --ph: clamp(17rem, 42svh, 23rem); }
     .cp-glow {
-      width: calc(clamp(22rem, 56svh, 30rem) * 9 / 18.5);
-      height: clamp(22rem, 56svh, 30rem);
-      border-radius: calc(clamp(22rem, 56svh, 30rem) * 9 / 18.5 * 0.165);
+      width: calc(clamp(17rem, 42svh, 23rem) * 9 / 18.5);
+      height: clamp(17rem, 42svh, 23rem);
+      border-radius: calc(clamp(17rem, 42svh, 23rem) * 9 / 18.5 * 0.165);
     }
+    .su-bloom { width: 150vw; }
   }
 
   /* until you join, the page ends here; joining unlocks the sunrise */
