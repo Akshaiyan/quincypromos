@@ -1,5 +1,5 @@
-// The Quincy beta list: people leave their WhatsApp number and permission for Quincy to call
-// them and set them up. The first FOUNDING_MEMBERS to join are Quincy's founding members.
+// The Quincy beta list: people leave their name and email, and we email them when their spot opens.
+// Older sign-ups may have a WhatsApp number instead of an email; both are kept.
 //
 // Storage: Postgres when DATABASE_URL is set (use this on Railway), otherwise a JSON file in
 // DATA_DIR (default ./data). The file is fine on your laptop but is wiped on every Railway
@@ -15,7 +15,8 @@ export type Member = {
   id: string; // secret, used to look up your own status
   code: string; // short public code, unused for now
   name: string | null;
-  phone: string;
+  email: string | null;
+  phone: string | null; // older sign-ups only
   device: string | null;
   firstJob: string | null;
   referredBy: string | null;
@@ -36,8 +37,8 @@ export type Status = {
 };
 
 export type JoinInput = {
-  phone: string;
-  name?: string | null;
+  email: string;
+  name: string;
   consent: boolean;
 };
 
@@ -53,14 +54,11 @@ export function cleanName(raw: unknown): string | null {
   return String(raw ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) || null;
 }
 
-// Accepts UK numbers written the usual ways (07700 900123, +44 7700 900123, 0044…) and any
-// international number that starts with +. Returns +<digits>.
-export function cleanPhone(raw: unknown): string {
-  let s = String(raw ?? '').replace(/[\s().-]/g, '');
-  if (s.startsWith('00')) s = `+${s.slice(2)}`;
-  else if (s.startsWith('0')) s = `+44${s.slice(1)}`;
-  else if (/^\d/.test(s)) s = `+${s}`;
-  if (!/^\+\d{8,15}$/.test(s)) throw new JoinError('phone', 'That doesn’t look like a WhatsApp number. Try it with the country code, like +44 7700 900123.');
+export function cleanEmail(raw: unknown): string {
+  const s = String(raw ?? '').trim().toLowerCase();
+  if (s.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) {
+    throw new JoinError('email', 'That doesn’t look like an email address. Check it and try again.');
+  }
   return s;
 }
 
@@ -72,7 +70,7 @@ const newCode = () => Array.from(randomBytes(6), (b) => CODE_CHARS[b % CODE_CHAR
 
 interface Store {
   all(): Promise<Member[]>; // not-yet-invited first is not guaranteed; callers sort
-  byPhone(phone: string): Promise<Member | null>;
+  byEmail(email: string): Promise<Member | null>;
   byId(id: string): Promise<Member | null>;
   byCode(code: string): Promise<Member | null>;
   insert(m: Member): Promise<void>;
@@ -105,7 +103,7 @@ class FileStore implements Store {
     await fs.rename(tmp, this.file);
   }
   async all() { return [...(await this.load())]; }
-  async byPhone(phone: string) { return (await this.load()).find((m) => m.phone === phone) ?? null; }
+  async byEmail(email: string) { return (await this.load()).find((m) => m.email === email) ?? null; }
   async byId(id: string) { return (await this.load()).find((m) => m.id === id) ?? null; }
   async byCode(code: string) { return (await this.load()).find((m) => m.code === code) ?? null; }
   async insert(m: Member) { (await this.load()).push(m); await this.save(); }
@@ -143,7 +141,8 @@ class PgStore implements Store {
           id text PRIMARY KEY,
           code text UNIQUE NOT NULL,
           name text,
-          phone text UNIQUE NOT NULL,
+          email text UNIQUE,
+          phone text UNIQUE,
           device text,
           first_job text,
           referred_by text,
@@ -154,6 +153,9 @@ class PgStore implements Store {
           invited_at timestamptz
         )`)
         .then(() => this.pool!.query('ALTER TABLE members ALTER COLUMN name DROP NOT NULL'))
+        .then(() => this.pool!.query('ALTER TABLE members ADD COLUMN IF NOT EXISTS email text'))
+        .then(() => this.pool!.query('ALTER TABLE members ALTER COLUMN phone DROP NOT NULL'))
+        .then(() => this.pool!.query('CREATE UNIQUE INDEX IF NOT EXISTS members_email_key ON members (email)'))
         .then(() => undefined);
     }
     await this.ready;
@@ -164,7 +166,8 @@ class PgStore implements Store {
       id: r.id as string,
       code: r.code as string,
       name: (r.name as string) ?? null,
-      phone: r.phone as string,
+      email: (r.email as string) ?? null,
+      phone: (r.phone as string) ?? null,
       device: (r.device as string) ?? null,
       firstJob: (r.first_job as string) ?? null,
       referredBy: (r.referred_by as string) ?? null,
@@ -183,14 +186,14 @@ class PgStore implements Store {
     const { rows } = await (await this.db()).query('SELECT * FROM members');
     return rows.map((r) => this.row(r));
   }
-  byPhone(phone: string) { return this.one('SELECT * FROM members WHERE phone = $1', [phone]); }
+  byEmail(email: string) { return this.one('SELECT * FROM members WHERE email = $1', [email]); }
   byId(id: string) { return this.one('SELECT * FROM members WHERE id = $1', [id]); }
   byCode(code: string) { return this.one('SELECT * FROM members WHERE code = $1', [code]); }
   async insert(m: Member) {
     await (await this.db()).query(
-      `INSERT INTO members (id, code, name, phone, device, first_job, referred_by, tickets_used, priority, consent, created_at, invited_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
-      [m.id, m.code, m.name, m.phone, m.device, m.firstJob, m.referredBy, m.ticketsUsed, m.priority, m.consent, m.createdAt, m.invitedAt],
+      `INSERT INTO members (id, code, name, email, phone, device, first_job, referred_by, tickets_used, priority, consent, created_at, invited_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+      [m.id, m.code, m.name, m.email, m.phone, m.device, m.firstJob, m.referredBy, m.ticketsUsed, m.priority, m.consent, m.createdAt, m.invitedAt],
     );
   }
   async update(m: Member) {
@@ -238,17 +241,18 @@ function statusOf(m: Member, list: Member[]): Status {
 
 export type JoinResult =
   | (Status & { existing: false })
-  // That number is already on the list. Without checking it's really them, we only say so.
+  // That email is already on the list. Without checking it's really them, we only say so.
   | { existing: true; founding: boolean; invited: boolean };
 
 export async function join(input: JoinInput): Promise<JoinResult> {
-  const phone = cleanPhone(input.phone);
-  if (!input.consent) throw new JoinError('consent', 'Tick the box so Quincy is allowed to call you.');
   const name = cleanName(input.name);
+  if (!name) throw new JoinError('name', 'Add your name so we know who to email.');
+  const email = cleanEmail(input.email);
+  if (!input.consent) throw new JoinError('consent', 'Tick the box so we can email you about the beta.');
 
   const s = getStore();
   return s.exclusive(async () => {
-    const existing = await s.byPhone(phone);
+    const existing = await s.byEmail(email);
     if (existing) {
       const st = statusOf(existing, await s.all());
       return { existing: true, founding: st.founding, invited: st.invited };
@@ -261,7 +265,8 @@ export async function join(input: JoinInput): Promise<JoinResult> {
       id: newId(),
       code,
       name,
-      phone,
+      email,
+      phone: null,
       device: null,
       firstJob: null,
       referredBy: null,
@@ -287,14 +292,14 @@ export async function statusFor(id: string): Promise<Status | null> {
 export async function exportCsv() {
   const list = byJoinOrder(await getStore().all());
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const head = ['member_no', 'founding', 'phone', 'name', 'joined', 'invited'];
+  const head = ['member_no', 'name', 'email', 'phone', 'joined', 'invited'];
   const lines = list.map((m, i) =>
-    [i + 1, i < FOUNDING_MEMBERS ? 'yes' : 'no', m.phone, m.name, m.createdAt, m.invitedAt].map(esc).join(','),
+    [i + 1, m.name, m.email, m.phone, m.createdAt, m.invitedAt].map(esc).join(','),
   );
   return [head.join(','), ...lines].join('\n');
 }
 
-// Optional: tell Quincy about each new sign-up so it can message them on WhatsApp straight away.
+// Optional: tell Quincy about each new sign-up.
 async function notifyQuincy(m: Member, st: Status) {
   const url = process.env.QUINCY_WEBHOOK_URL;
   if (!url) return;
@@ -309,9 +314,9 @@ async function notifyQuincy(m: Member, st: Status) {
       },
       body: JSON.stringify({
         event: 'waitlist.joined',
-        // They've given permission for Quincy to call them on WhatsApp and set them up
-        callRequested: true,
-        phone: m.phone,
+        // They've agreed to be emailed about the beta; nobody has asked to be called
+        callRequested: false,
+        email: m.email,
         name: m.name,
         memberNo: st.memberNo,
         founding: st.founding,

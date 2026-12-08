@@ -1,6 +1,6 @@
 ---
-// The sign-up: leave your WhatsApp number to join the private beta. People are let in in small batches
-// and hear back on WhatsApp. Every "Join the beta" button on the page scrolls here.
+// The sign-up: leave your name and email to join the private beta. People are let in in small batches
+// and get an email when their spot opens. Every "Join the beta" button on the page scrolls here.
 //
 // Two full-bleed scenes:
 //  1. The call. The room goes dark, the headline lands, and a phone drifts down out of the haze,
@@ -10,7 +10,6 @@
 import site from '../../site.config.mjs';
 
 const year = new Date().getFullYear();
-const ringsFrom = site.quincyWhatsApp ? site.quincyWhatsApp.trim() : '';
 const line1 = 'Every assistant so far has waited for you.'.split(' ');
 const line2 = 'Quincy calls first.'.split(' ');
 
@@ -25,7 +24,7 @@ const slices = Array.from({ length: SLICES }, (_, i) => {
 const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }));
 ---
 
-<section class="su" id="join" aria-labelledby="join-title" data-signup data-from={ringsFrom}>
+<section class="su" id="join" aria-labelledby="join-title" data-signup>
   <!-- ============ 1. the call ============ -->
   <div class="su-stage" data-su-stage>
     <canvas class="su-stars" data-stars aria-hidden="true"></canvas>
@@ -79,27 +78,41 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       <div class="su-side">
         <form class="su-form su-rise" style="--t:3.5s" data-call-form novalidate>
           <div class="su-row">
-            <label class="sr-only" for="call-phone">Your WhatsApp number</label>
+            <label class="sr-only" for="join-name">Your name</label>
             <input
-              id="call-phone"
+              id="join-name"
               class="su-input"
-              type="tel"
-              inputmode="tel"
-              autocomplete="tel"
-              placeholder="Your WhatsApp number"
+              type="text"
+              autocomplete="name"
+              autocapitalize="words"
+              maxlength="40"
+              placeholder="Your name"
               required
-              data-call-phone
+              data-call-name
+            />
+            <label class="sr-only" for="join-email">Your email</label>
+            <input
+              id="join-email"
+              class="su-input"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="Your email"
+              required
+              data-call-email
             />
             <button class="su-btn" type="submit" data-call-submit>Join the beta</button>
           </div>
           <label class="su-ok">
             <input type="checkbox" required data-call-consent />
             <span class="su-box" aria-hidden="true"></span>
-            <span>Quincy can message me on WhatsApp about the beta.</span>
+            <span>Email me about the Quincy beta.</span>
           </label>
           <input type="text" name="website" class="su-hp" tabindex="-1" autocomplete="off" aria-hidden="true" data-call-hp />
           <p class="su-error" role="alert" data-call-error></p>
-          <p class="su-small">We’re letting people in in small batches. Your number is only used for the Quincy beta, and it’s deleted if you ask.</p>
+          <p class="su-small">We’re letting people in in small batches. Your email is only used for the Quincy beta, and it’s deleted if you ask.</p>
         </form>
 
         <div class="su-done" data-call-done hidden tabindex="-1">
@@ -324,7 +337,8 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
 
     // ---------- the form ----------
     const form = section.querySelector<HTMLFormElement>('[data-call-form]')!;
-    const phone = section.querySelector<HTMLInputElement>('[data-call-phone]')!;
+    const nameIn = section.querySelector<HTMLInputElement>('[data-call-name]')!;
+    const emailIn = section.querySelector<HTMLInputElement>('[data-call-email]')!;
     const consent = section.querySelector<HTMLInputElement>('[data-call-consent]')!;
     const honeypot = section.querySelector<HTMLInputElement>('[data-call-hp]')!;
     const submit = section.querySelector<HTMLButtonElement>('[data-call-submit]')!;
@@ -332,14 +346,12 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
     const done = section.querySelector<HTMLElement>('[data-call-done]')!;
     const no = section.querySelector<HTMLElement>('[data-call-no]')!;
     const text = section.querySelector<HTMLElement>('[data-call-text]')!;
-    const from = section.dataset.from ?? '';
     const KEY = 'quincy-member';
     const store = {
       get: () => { try { return localStorage.getItem(KEY); } catch { return null; } },
       set: (v: string) => { try { localStorage.setItem(KEY, v); } catch { /* private mode */ } },
       del: () => { try { localStorage.removeItem(KEY); } catch { /* private mode */ } },
     };
-    const fromLine = from ? ` It’ll come from ${from}, so save the number.` : '';
 
     // Once you've signed up, the call on screen picks up and the timer starts
     const cpSub = section.querySelector<HTMLElement>('[data-cp-sub]')!;
@@ -367,9 +379,9 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
     };
     const showMember = (st: Status, focus = true) => {
       if (st.invited) {
-        showDone('Your spot is open.', 'Check WhatsApp for your invite to Quincy.', focus);
+        showDone('Your spot is open.', 'Check your email for your invite to Quincy.', focus);
       } else {
-        showDone('Welcome to what comes after the chatbot.', `You’re on the list for the Quincy beta. We’re letting people in in small batches, and you’ll get a WhatsApp message when your spot opens.${fromLine}`, focus);
+        showDone('Welcome to what comes after the chatbot.', `You’re on the list for the Quincy beta. We’re letting people in in small batches, and we’ll email you when your spot opens.`, focus);
       }
       document.querySelectorAll<HTMLElement>('.site-header [data-join]').forEach((b) => { b.textContent = 'You’re in'; });
     };
@@ -396,24 +408,25 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       error.textContent = '';
-      if (phone.value.replace(/[^\d]/g, '').length < 8) return fail('Add your WhatsApp number, with the country code if you’re outside the UK.', phone);
-      if (!consent.checked) return fail('Tick the box so Quincy can message you about the beta.', consent);
+      if (!nameIn.value.trim()) return fail('Add your name so we know who to email.', nameIn);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailIn.value.trim())) return fail('That doesn’t look like an email address. Check it and try again.', emailIn);
+      if (!consent.checked) return fail('Tick the box so we can email you about the beta.', consent);
       submit.disabled = true;
       submit.textContent = 'Saving…';
       try {
         const res = await fetch('/api/join', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ phone: phone.value, consent: true, website: honeypot.value }),
+          body: JSON.stringify({ name: nameIn.value, email: emailIn.value, consent: true, website: honeypot.value }),
         });
         const out = await res.json().catch(() => ({}));
-        if (res.status === 422) return fail(out.error ?? 'Check your number and try again.', out.field === 'consent' ? consent : phone);
+        if (res.status === 422) return fail(out.error ?? 'Check your details and try again.', out.field === 'consent' ? consent : out.field === 'name' ? nameIn : emailIn);
         if (!res.ok) return fail(out.error ?? 'That didn’t go through. Try again in a minute.');
         if (out.existing) {
           riseAfter();
           showDone(
             out.invited ? 'You’re already in.' : 'You’re already on the list.',
-            out.invited ? 'Your invite went to that number. Check WhatsApp.' : `You’ll get a WhatsApp message on that number when your spot opens.${fromLine}`,
+            out.invited ? 'Your invite went to that email. Check your inbox.' : 'We’ll email you at that address when your spot opens.',
           );
           return;
         }
@@ -445,7 +458,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
           if (l) l.scrollTo(f, { offset: -(window.innerHeight - f.offsetHeight) / 2, duration: 1.8 });
           else f.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
         }
-        if (!form.hidden) setTimeout(() => phone.focus({ preventScroll: true }), still ? 0 : 1600);
+        if (!form.hidden) setTimeout(() => nameIn.focus({ preventScroll: true }), still ? 0 : 1600);
       }),
     );
 
@@ -471,6 +484,8 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
     --lilac: #c6b1c8;
     --speed: 1;
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    /* night behind everything, so no sliver of the cream page shows while the sunrise scrolls */
+    background: var(--ink-night);
     position: relative;
     isolation: isolate;
     overflow: clip;
