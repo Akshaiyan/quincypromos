@@ -69,6 +69,23 @@ const memory = ['Sam: best friend, cinema on Fridays', 'Stats test, Friday 10am'
       </article>
     </div>
 
+    <div class="mcp">
+      <div class="mcp-text">
+        <h3>Your world, in every AI you use.</h3>
+        <p>
+          Quincy connects to Claude, Codex and any app that supports MCP, the open standard for plugging tools into AI.
+          The AI you use for work already knows your plans, your people and what’s coming up, and anything worth keeping
+          is saved back to Quincy.
+        </p>
+      </div>
+      <div class="mcp-chat" aria-hidden="true">
+        <p class="mc-app"><span class="mc-dot"></span>Your AI app</p>
+        <p class="mc-b mc-me">Plan my week around what’s already on.</p>
+        <p class="mc-tool"><span class="mc-q">q</span>Checked Quincy: plans, people and dates</p>
+        <p class="mc-b mc-ai">Your stats test is Friday at 10 and Sam’s birthday is Sunday. I’d keep Thursday evening free to revise, and order Sam’s present by Wednesday.</p>
+      </div>
+    </div>
+
     <p class="ow-coda">And it finishes the job, <span>asking before anything sends, books or pays.</span></p>
   </div>
 </section>
@@ -199,6 +216,34 @@ const memory = ['Sam: best friend, cinema on Fridays', 'Stats test, Friday 10am'
   .eng-slot span { position: absolute; inset: 0; font: 500 0.95rem/1.3rem var(--sans); color: #fff; }
   .eng-slot span + span { transform: translateY(100%); }
 
+  /* MCP: Quincy's memory inside other AI apps */
+  .mcp {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+    margin-top: clamp(3.5rem, 2.5rem + 3vw, 5.5rem);
+    padding: clamp(1.75rem, 1rem + 2.5vw, 3rem);
+    border-radius: 1.6rem;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    border: 1px solid rgba(247, 229, 211, 0.14);
+  }
+  .mcp h3 { color: #fff; font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem); }
+  .mcp-text p { margin-top: 1rem; font-size: 1.08rem; line-height: 1.6; color: rgba(255, 255, 255, 0.72); max-width: 34em; }
+  .mcp-chat { display: flex; flex-direction: column; gap: 0.7rem; padding: 1.25rem; border-radius: 1.2rem; background: #f5f2ee; color: #231a29; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.7); }
+  .mc-app { display: flex; align-items: center; gap: 0.5rem; font: 600 0.8rem/1 var(--sans); color: #7a6f80; padding-bottom: 0.6rem; border-bottom: 1px solid #e4ddd5; }
+  .mc-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #c9bfd3; }
+  .mc-b { max-width: 88%; padding: 0.6rem 0.85rem; border-radius: 0.9rem; font-size: 0.95rem; line-height: 1.45; }
+  .mc-me { align-self: flex-end; background: #231a29; color: #fff; border-bottom-right-radius: 0.3rem; }
+  .mc-ai { align-self: flex-start; background: #fff; border: 1px solid #e4ddd5; border-bottom-left-radius: 0.3rem; }
+  .mc-tool { align-self: flex-start; display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.7rem 0.35rem 0.35rem; border-radius: 999px; background: #efe6dc; font: 500 0.8rem/1 var(--sans); color: #6b4b3a; }
+  .mc-q { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #231a29; color: #f7e5d3; font: italic 520 0.9rem/1 var(--serif); padding-bottom: 0.1rem; }
+  .ow.is-armed .mcp-chat > * { opacity: 0; transform: translateY(8px); }
+  .ow.is-in .mcp-chat > * { opacity: 1; transform: none; transition: opacity 0.5s ease, transform 0.6s var(--ease); }
+  .ow.is-in .mcp-chat > :nth-child(2) { transition-delay: 1.2s; }
+  .ow.is-in .mcp-chat > :nth-child(3) { transition-delay: 1.9s; }
+  .ow.is-in .mcp-chat > :nth-child(4) { transition-delay: 2.6s; }
+
   .ow-coda { margin-top: clamp(3rem, 2rem + 3vw, 5rem); font: 420 clamp(1.5rem, 1.1rem + 1.4vw, 2.4rem)/1.15 var(--serif); letter-spacing: -0.02em; color: #fff; }
   .ow-coda span { color: var(--dawn-1); }
 
@@ -223,6 +268,7 @@ const memory = ['Sam: best friend, cinema on Fridays', 'Stats test, Friday 10am'
 
   @media (max-width: 900px) {
     .pillars { grid-template-columns: 1fr; gap: 3rem; max-width: 30rem; }
+    .mcp { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     .node, .eng-slot span, .lc-av i, .lock-call { animation: none !important; }
