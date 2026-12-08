@@ -11,8 +11,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   } catch {
     return json({ error: 'Send the form as JSON.' }, 400);
   }
-  // Bots fill in every field, people never see this one
-  if (body.website) return json({ error: 'Something went wrong. Try again.' }, 400);
+  // The hidden spam-trap field. Phone AutoFill can fill it too, so a filled trap never blocks
+  // anyone: real people must always get through. It's only logged, to spot bots later.
+  if (body.website) console.warn('join: spam trap was filled', { email: String(body.email ?? '').slice(0, 80) });
   if (limited(clientIp(request, clientAddress))) {
     return json({ error: 'That’s a lot of sign-ups from one place. Give it a few minutes and try again.' }, 429);
   }
