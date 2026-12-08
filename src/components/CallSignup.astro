@@ -376,18 +376,19 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       field?.focus();
     };
 
-    // The reward for signing up: a moment to read the welcome, then a slow glide down into the sunrise
+    // The reward for signing up: a beat to see the welcome, then a glide down into the sunrise
     const riseAfter = () => {
       const l = lenis();
       if (still || !l) return;
       window.setTimeout(() => {
         l.resize?.();
+        // quick off the mark through the dark, then slow as the sun comes up
         l.scrollTo(end, {
           offset: end.offsetHeight - window.innerHeight,
-          duration: 6.5,
-          easing: (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2),
+          duration: 7,
+          easing: (t: number) => 1 - (1 - t) ** 3,
         });
-      }, 2600);
+      }, 600);
     };
 
     form.addEventListener('submit', async (e) => {
