@@ -1,5 +1,5 @@
 ---
-// "Built the other way round": what makes Quincy different from the assistants the AI labs are building.
+// Why Quincy: every tech giant's assistant stops at its own walls; Quincy works across all of them.
 const devices = [
   { label: 'Laptop', d: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>' },
   { label: 'Printer', d: '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="1.5"/><path d="M7 14h10v6H7z"/>' },
@@ -14,24 +14,23 @@ const memory = ['Sam: best friend, cinema on Fridays', 'Stats test, Friday 10am'
 <section class="ow" aria-labelledby="ow-title" data-ow>
   <canvas class="ow-stars" data-stars aria-hidden="true"></canvas>
   <div class="container">
-    <h2 id="ow-title" class="ow-title">The AI labs are building assistants too.<br /><span class="ow-soft">Quincy is built the other way round.</span></h2>
+    <h2 id="ow-title" class="ow-title">Every tech giant is building an assistant.<br /><span class="ow-soft">Each one stops at its own walls.</span></h2>
 
     <div class="pillars">
       <article class="pillar" style="--p:0">
         <div class="art art-call" aria-hidden="true">
-          <div class="lock">
-            <p class="lock-time">7:50</p>
-            <div class="lock-call">
-              <span class="lc-av"><i></i><i></i>q</span>
-              <span class="lc-who"><b>Quincy</b><span>WhatsApp voice call</span></span>
-              <span class="lc-btn"><svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" /></svg></span>
-            </div>
+          <div class="dial">
+            <p class="dial-top"><span class="dial-dot"></span>Quincy is calling</p>
+            <p class="dial-name">Riverside Dental</p>
+            <p class="dial-time">On hold, 4:12</p>
+            <p class="dial-line">“Hi, I’m Quincy, an AI assistant calling for Sam.”</p>
+            <p class="dial-done">Moved to Thursday, 9:20</p>
           </div>
         </div>
-        <h3>It comes to you.</h3>
+        <h3>It makes the call.</h3>
         <dl class="vs">
-          <div><dt>Theirs</dt><dd>Live inside their own app, and wait for you to open it.</dd></div>
-          <div class="ours"><dt>Quincy</dt><dd>Lives in your WhatsApp. When something needs you, it rings you.</dd></div>
+          <div><dt>Theirs</dt><dd>Stop where the website stops. No online booking, no luck.</dd></div>
+          <div class="ours"><dt>Quincy</dt><dd>Rings the restaurant, the GP or the council, waits on hold, says it’s an AI, and messages you what happened.</dd></div>
         </dl>
       </article>
 
@@ -44,10 +43,10 @@ const memory = ['Sam: best friend, cinema on Fridays', 'Stats test, Friday 10am'
             </span>
           ))}
         </div>
-        <h3>It reaches your real world.</h3>
+        <h3>It works across everything.</h3>
         <dl class="vs">
-          <div><dt>Theirs</dt><dd>Work on the web and with the apps that partner with them.</dd></div>
-          <div class="ours"><dt>Quincy</dt><dd>Works your laptop, printer, lights and phone, and any website, even ones with no app.</dd></div>
+          <div><dt>Theirs</dt><dd>Work inside their own ecosystem, with the apps that partner with them.</dd></div>
+          <div class="ours"><dt>Quincy</dt><dd>Works your laptop, printer, lights and phone, whoever made them, and any website, even ones with no app.</dd></div>
         </dl>
       </article>
 
@@ -63,8 +62,8 @@ const memory = ['Sam: best friend, cinema on Fridays', 'Stats test, Friday 10am'
         </div>
         <h3>It’s yours.</h3>
         <dl class="vs">
-          <div><dt>Theirs</dt><dd>Tied to one company’s model, and to what you’ve told one app.</dd></div>
-          <div class="ours"><dt>Quincy</dt><dd>Remembers your whole life, and the AI underneath can be swapped, so it gets better every time AI does.</dd></div>
+          <div><dt>Theirs</dt><dd>Tied to one company’s AI, and to what you’ve told one company’s app.</dd></div>
+          <div class="ours"><dt>Quincy</dt><dd>Your memory: see it, edit it, take it with you. And it runs on whichever AI is best for each job.</dd></div>
         </dl>
       </article>
     </div>
@@ -82,14 +81,28 @@ const memory = ['Sam: best friend, cinema on Fridays', 'Stats test, Friday 10am'
         <div class="t-body">
           <p class="t-me"><span class="t-pr">&gt;</span> Fix the sign-up bug before my demo, and remind me to tell the testers.</p>
           <p class="t-q"><span class="t-qi">q</span>Checked Quincy: demo with investors at 4pm today</p>
-          <p class="t-ok"><span class="t-dot">●</span> Fixed: UK numbers starting 07 now save as +44. Kept the change small for your 4pm.</p>
+          <p class="t-ok"><span class="t-dot">●</span> Fixed: sign-ups with AutoFill now go straight through. Kept the change small for your 4pm.</p>
           <p class="t-q"><span class="t-qi">q</span>Saved to Quincy: “Tell the beta testers about the fix”</p>
-          <p class="t-note">Quincy will remind you on WhatsApp tomorrow morning.</p>
+          <p class="t-note">Quincy will remind you tomorrow morning.</p>
         </div>
       </div>
     </div>
 
-    <p class="ow-coda">And it finishes the job, <span>asking before anything sends, books or pays.</span></p>
+    <div class="rules">
+      <div class="rules-text">
+        <h3>You set the rules.</h3>
+        <p>
+          Tell Quincy what it can always do, what it asks about first, and what it never touches. Anything that sends,
+          books or pays waits for your yes, and every time it pings you, it says why.
+        </p>
+      </div>
+      <div class="rule-cols">
+        <div class="rule" style="--r:0"><p class="rule-k">Always</p><ul><li>Turn the lights off at midnight</li><li>Put school emails in my calendar</li></ul></div>
+        <div class="rule" style="--r:1"><p class="rule-k">Ask first</p><ul><li>Anything that sends, books or pays</li><li>Replies to recruiters</li></ul></div>
+        <div class="rule" style="--r:2"><p class="rule-k">Never</p><ul><li>Move money between accounts</li><li>Message my boss</li></ul></div>
+      </div>
+    </div>
+    <p class="ow-coda">It comes to you when something needs you, <span>and stays quiet when it doesn’t.</span></p>
   </div>
 </section>
 
@@ -154,6 +167,13 @@ const memory = ['Sam: best friend, cinema on Fridays', 'Stats test, Friday 10am'
 
   /* 1: the call */
   .art-call { display: grid; place-items: center; background: linear-gradient(180deg, #2a2346 0%, #6f5a8a 55%, #e9a898 100%); }
+  .dial { width: 82%; display: flex; flex-direction: column; align-items: center; text-align: center; font-family: var(--system); }
+  .dial-top { display: flex; align-items: center; gap: 0.45rem; font: 500 0.78rem/1 var(--system); color: rgba(255, 255, 255, 0.7); }
+  .dial-dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #25b95f; }
+  .dial-name { margin-top: 0.55rem; font: 600 clamp(1.15rem, 1rem + 0.5vw, 1.4rem)/1.1 var(--system); color: #fff; }
+  .dial-time { margin-top: 0.3rem; font: 400 0.8rem/1 var(--system); color: rgba(255, 255, 255, 0.65); font-variant-numeric: tabular-nums; }
+  .dial-line { margin-top: 0.9rem; padding: 0.55rem 0.75rem; border-radius: 0.9rem; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(10px); font: 400 0.82rem/1.35 var(--system); color: #fff; }
+  .dial-done { margin-top: 0.6rem; padding: 0.4rem 0.75rem; border-radius: 999px; background: var(--dawn-1); color: #231a29; font: 600 0.8rem/1 var(--system); }
   .lock { width: 78%; text-align: center; }
   .lock-time { font: 300 clamp(2.4rem, 1.8rem + 2vw, 3.4rem)/1 var(--system); color: rgba(255, 255, 255, 0.92); letter-spacing: -0.02em; }
   .lock-call { display: flex; align-items: center; gap: 0.75rem; margin-top: 1.1rem; padding: 0.7rem 0.8rem; border-radius: 1.1rem; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(10px); text-align: left; }
@@ -253,6 +273,24 @@ const memory = ['Sam: best friend, cinema on Fridays', 'Stats test, Friday 10am'
   .ow.is-in .t-body > :nth-child(4) { transition-delay: 3.1s; }
   .ow.is-in .t-body > :nth-child(5) { transition-delay: 3.6s; }
 
+  .rules {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.5fr);
+    gap: clamp(2rem, 1rem + 3vw, 4rem);
+    align-items: center;
+    margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+    padding: clamp(1.75rem, 1rem + 2.5vw, 3rem);
+    border-radius: 1.6rem;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    border: 1px solid rgba(247, 229, 211, 0.14);
+  }
+  .rules h3 { color: #fff; font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem); }
+  .rules-text p { margin-top: 1rem; font-size: 1.08rem; line-height: 1.6; color: rgba(255, 255, 255, 0.72); max-width: 34em; }
+  .rule-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+  .rule { padding: 1.1rem 1.15rem 1.2rem; border-radius: 1.1rem; background: #13111a; border: 1px solid rgba(247, 229, 211, 0.14); }
+  .rule-k { font: 600 0.85rem/1 var(--sans); color: var(--dawn-2); }
+  .rule ul { margin: 0.8rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
+  .rule li { font-size: 1rem; line-height: 1.4; color: rgba(255, 255, 255, 0.85); }
   .ow-coda { margin-top: clamp(3rem, 2rem + 3vw, 5rem); font: 420 clamp(1.5rem, 1.1rem + 1.4vw, 2.4rem)/1.15 var(--serif); letter-spacing: -0.02em; color: #fff; }
   .ow-coda span { color: var(--dawn-1); }
 
@@ -269,6 +307,11 @@ const memory = ['Sam: best friend, cinema on Fridays', 'Stats test, Friday 10am'
   .ow.is-in .eng-slot span + span { animation-name: owswap2; }
   @keyframes owswap { 0%, 40% { transform: none; } 50%, 90% { transform: translateY(-100%); } 100% { transform: none; } }
   @keyframes owswap2 { 0%, 40% { transform: translateY(100%); } 50%, 90% { transform: none; } 100% { transform: translateY(100%); } }
+  .ow.is-armed .dial-line, .ow.is-armed .dial-done { opacity: 0; transform: translateY(6px); }
+  .ow.is-in .dial-line { opacity: 1; transform: none; transition: all 0.6s var(--ease) 0.9s; }
+  .ow.is-in .dial-done { opacity: 1; transform: none; transition: all 0.6s var(--ease) 1.8s; }
+  .ow.is-in .dial-dot { animation: owblink 1.4s ease-in-out infinite; }
+  @keyframes owblink { 50% { opacity: 0.25; } }
   .ow.is-in .lc-av i { animation: owring 2.4s ease-out 1s infinite; }
   .ow.is-in .lc-av i + i { animation-delay: 2.2s; }
   .ow.is-in .lock-call { animation: owbuzz 2.4s ease-in-out 1.1s infinite; }
@@ -278,8 +321,17 @@ const memory = ['Sam: best friend, cinema on Fridays', 'Stats test, Friday 10am'
   @media (max-width: 900px) {
     .pillars { grid-template-columns: 1fr; gap: 3rem; max-width: 30rem; }
     .mcp { grid-template-columns: 1fr; }
+    .rules { grid-template-columns: 1fr; }
   }
   @media (max-width: 560px) {
+    .rules { padding: 1.35rem 1.1rem 1.1rem; gap: 1.5rem; border-radius: 1.3rem; }
+    .rules-text p { font-size: 1rem; }
+    .rule-cols { grid-template-columns: 1fr; gap: 0.6rem; }
+    .rule { display: grid; grid-template-columns: 5.2rem 1fr; gap: 0.75rem; align-items: baseline; padding: 0.85rem 0.9rem; }
+    .rule ul { margin-top: 0; gap: 0.35rem; }
+    .rule li { font-size: 0.92rem; }
+    .dial-line { margin-top: 0.6rem; font-size: 0.76rem; }
+    .dial-done { margin-top: 0.45rem; }
     .pillars { gap: 2.5rem; margin-top: 2.5rem; }
     .art { aspect-ratio: 16 / 10; border-radius: 1.1rem; }
     .pillar h3 { margin-top: 1.1rem; }

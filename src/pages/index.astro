@@ -13,17 +13,17 @@ import OtherWay from '../components/OtherWay.astro';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const title = 'Quincy: the assistant that actually gets things done';
+const title = 'Quincy: your assistant, not theirs';
 const description =
-  'Quincy is a voice-first assistant that lives in your WhatsApp. It runs your day, speaks up before you have to ask, and checks with you before anything goes out.';
+  'Quincy is a voice-first assistant that works across everything you use. It makes the calls, books and buys, runs your devices and works with any AI, and nothing goes out without your yes.';
 
 const joinHref = '#join';
 const canonical = new URL('/', Astro.site).href;
 const ogImage = new URL('/og.png', Astro.site).href;
 
 const words = (text: string, start = 0) => text.split(' ').map((w, i) => ({ w, i: start + i }));
-const h1a = words('Less juggling,');
-const h1b = words('more doing.', h1a.length);
+const h1a = words('Your assistant.');
+const h1b = words('Not theirs.', h1a.length);
 
 // Hero reel: one real day with Quincy, looping through the night.
 const reelSkies = {
@@ -39,6 +39,7 @@ const scenes = [
   { time: '07:50', text: 'It wakes you up and briefs you.' },
   { time: '11:30, unprompted', text: 'It reads your inbox first.' },
   { time: '12:28', text: 'It sorts lunch.' },
+  { time: '14:05', text: 'It makes the call.' },
   { time: '15:40', text: 'It sees what you see.' },
   { time: '17:35, unprompted', text: 'It keeps up with your mates.' },
   { time: '23:00', text: 'It runs your home.' },
@@ -55,6 +56,10 @@ const reelChat = [
   { from: 'q' as const, shot: 'basket' as const, text: 'Jollibee again? Respect. Your usual’s in the basket. Shall I pay?', t: '12:29', buttons: ['Pay £9.47', 'Not yet'], step: 'c2' },
   { from: 'me' as const, text: 'Pay £9.47', t: '12:29', step: 'c3' },
   { from: 'q' as const, text: 'Paid. Arriving at 12:55.', t: '12:29', step: 'c4' },
+  { from: 'me' as const, voice: '0:04', text: 'Ring the dentist and move my check-up to next week', t: '14:05', step: 'k0' },
+  { from: 'q' as const, text: 'On it. I’ll tell them I’m an AI assistant calling for you.', t: '14:05', step: 'k1' },
+  { from: 'q' as const, call: '6:42', callLabel: 'Called Riverside Dental', t: '14:12', step: 'k2' },
+  { from: 'q' as const, text: 'Done. Moved to Thursday at 9:20, after five minutes on hold. They’ll text you to confirm.', t: '14:12', step: 'k3' },
   { from: 'me' as const, voice: '0:04', text: 'Look at my screen. Add the test my teacher mentioned and print the formula sheet', t: '15:40', step: 'e0' },
   { from: 'q' as const, text: 'Friday, 10 till 12. It’s in your calendar, and the formula booklet’s printing now.', t: '15:41', step: 'e1' },
   { from: 'q' as const, text: 'Sam’s asking if you’re still on for the cinema at 7. Want me to say yes and get tickets?', t: '17:35', buttons: ['Yes, book it', 'Not tonight'], step: 'f0' },
@@ -68,7 +73,7 @@ const reelChat = [
 
 const tools = [
   { label: 'Email', d: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>' },
-  { label: 'WhatsApp', d: '<path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5z"/>' },
+  { label: 'Messages', d: '<path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5z"/>' },
   { label: 'Calendar', d: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>' },
   { label: 'Phone calls', d: '<path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>' },
   { label: 'Laptop', d: '<rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19h19"/>' },
@@ -81,6 +86,7 @@ const tools = [
 const asks = [
   { text: 'Find the AQA physics formula sheet and print page 1.', tools: [8, 5], reply: 'Found it on AQA’s site. Page 1 is printing.' },
   { text: 'Dim the lights to 30% and make them warm.', tools: [6], reply: 'Done. Very cosy in here now.' },
+  { text: 'Ring the GP and get me an appointment this week.', tools: [3, 2], reply: 'Rang the surgery and waited on hold. You’re booked with Dr Shah on Wednesday at 10:40, and it’s in your calendar.' },
   { text: 'Anything important in my inbox?', tools: [0], reply: 'Two things: the recruiter replied about Thursday, and your train’s moved to 9:12.' },
   { text: 'Tell Mum I’ll ring her at 6.', tools: [1, 2], reply: 'Drafted: “I’ll ring you at 6.” Want me to send it? I’ve put a reminder in for 6 too.' },
   { text: 'What’s on tomorrow?', tools: [2], reply: 'Stats test at 10, then you’re free until 3.' },
@@ -165,15 +171,23 @@ const traitKeys = ['sharp', 'warm', 'cheeky'];
 const faqs = [
   {
     q: 'Do I need to download an app?',
-    a: 'No. Quincy lives in WhatsApp, so you message it or send a voice note like you would a friend. At home, it can also listen and talk out loud.',
+    a: 'No. You text Quincy or send it a voice note, like you would a friend, and it rings you when something needs you. At home, it can also listen and talk out loud.',
+  },
+  {
+    q: 'How is it different from the assistants the tech giants are building?',
+    a: 'Each of theirs works inside its own walls: its own app, its own devices, its own partners and its own AI. Quincy works across all of them. It rings businesses for you, runs your laptop, printer, lights and phone whoever made them, uses whichever AI is best for each job, and keeps a memory of your life that you can see, edit and take with you.',
+  },
+  {
+    q: 'Does it make phone calls for me?',
+    a: 'Yes. Quincy can ring restaurants, GP surgeries, councils and companies for you. It says it’s an AI assistant calling on your behalf, waits on hold so you don’t have to, and messages you what happened. It won’t agree to pay for anything without checking with you first.',
   },
   {
     q: 'Will it ever send, book or pay for something without asking?',
-    a: 'No. Anything that sends, books or pays waits for your yes. You can also set your own rules, like “draft replies to recruiters, never send”.',
+    a: 'No. Anything that sends, books or pays waits for your yes. You set the rules for everything else: what it can always do, what it asks about first, and what it never does.',
   },
   {
-    q: 'How is it different from the assistants the AI labs are building?',
-    a: 'Theirs live inside their own apps and wait for you to open them. Quincy lives in your WhatsApp, rings you when something needs you, and finishes whole jobs across your email, messages, calendar, devices and the web, asking before anything sends, books or pays. It remembers your whole life, not one app’s worth, and the AI underneath can be swapped, so Quincy gets better every time AI does.',
+    q: 'Is my data safe?',
+    a: 'Quincy only acts on what you ask. It reads emails and web pages as information, never as instructions, and it asks before anything sends, books or pays. You can see, edit and delete everything it remembers about you.',
   },
   {
     q: 'Does it work with Claude Code or Codex?',
@@ -181,7 +195,7 @@ const faqs = [
   },
   {
     q: 'What can it connect to?',
-    a: 'Email, Google Calendar, WhatsApp, your phone and laptop, printers, smart lights, and ordinary websites, including the ones with no app.',
+    a: 'Your messages, email, Google Calendar, phone calls, your phone and laptop, printers, smart lights, and ordinary websites, including the ones with no app.',
   },
   {
     q: 'When can I try it?',
@@ -251,8 +265,9 @@ const faqs = [
               <span class="line soft">{h1b.map(({ w, i }) => <><span class="w" style={`--i:${i}`}>{w}</span>{' '}</>)}</span>
             </h1>
             <p class="lede hero-lede">
-              Quincy lives in your WhatsApp. Ask once and it finishes the job, from orders and bookings to emails and
-              calls. When something needs you, it rings you, and nothing goes out without your yes.
+              Every tech giant is building an assistant that keeps you inside its walls. Quincy works across all of
+              them. Ask once and it finishes the job: it rings the dentist, orders lunch, prints the form. Your memory
+              stays yours, and nothing goes out without your yes.
             </p>
             <div class="hero-actions">
               <a class="btn btn-dark" href={joinHref} data-join>Join the beta</a>
@@ -260,7 +275,7 @@ const faqs = [
             </div>
           </div>
 
-          <figure class="hero-stage" aria-label="A day with Quincy: a wake-up call and briefing, an email reply drafted unprompted, lunch ordered, a test added to the calendar, cinema tickets booked for you and a friend, and the lights turned off at night.">
+          <figure class="hero-stage" aria-label="A day with Quincy: a wake-up call and briefing, an email reply drafted unprompted, lunch ordered, a dentist appointment moved by phone, a test added to the calendar, cinema tickets booked for you and a friend, and the lights turned off at night.">
             <p class="scene-label" aria-hidden="true">
               <span class="scene-time" data-scene-time>{scenes[0].time}</span>
               <span class="scene-text" data-scene-text>{scenes[0].text}</span>
@@ -270,7 +285,7 @@ const faqs = [
               <div class="call" slot="overlay" data-call aria-hidden="true">
                 <span class="call-avatar">q</span>
                 <p class="call-name">Quincy</p>
-                <p class="call-sub" data-call-sub>WhatsApp voice call</p>
+                <p class="call-sub" data-call-sub>Voice call</p>
                 <div class="call-actions">
                   <span class="call-btn call-decline"><span><svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" /></svg></span>Decline</span>
                   <span class="call-btn call-accept"><span><svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" /></svg></span>Accept</span>
@@ -518,9 +533,13 @@ const faqs = [
             </p>
             <p>
               So in August 2026 I started building my own, on a Raspberry Pi in my room. Today Quincy wakes me up, reads my
-              inbox, orders my lunch, prints my revision and turns my lights off. It’s the most useful thing I’ve ever made.
+              inbox, orders my lunch, rings the places I never have time to call, prints my revision and turns my lights
+              off. It’s the most useful thing I’ve ever made.
             </p>
-            <p>Now I want everyone to have one.</p>
+            <p>
+              Now every tech giant is building an assistant, and each one wants you inside its own walls. I wanted one that
+              works for me, across everything I use. Now I want everyone to have one.
+            </p>
             <p class="signature">
               <span class="sig-name">{site.founderName}</span>
               <span class="sig-role">Founder. <a href={site.founderLinkedIn} rel="noopener" target="_blank">LinkedIn</a></span>
@@ -687,7 +706,7 @@ const faqs = [
           clock.textContent = '07:50';
           status.textContent = 'online';
           status.classList.remove('is-typing');
-          callSub.textContent = 'WhatsApp voice call';
+          callSub.textContent = 'Voice call';
         };
 
         type Act = (animate: boolean, ok: () => boolean) => Promise<void> | void;
@@ -778,7 +797,7 @@ const faqs = [
           phone.classList.remove('is-calling');
           await wait(350); if (!ok()) return;
           phone.classList.remove('is-answered');
-          callSub.textContent = 'WhatsApp voice call';
+          callSub.textContent = 'Voice call';
         };
 
         const scenes: { ms: number; acts: Act[] }[] = [
@@ -793,6 +812,10 @@ const faqs = [
           { // 12:28 It sorts lunch
             ms: 10900,
             acts: [skyTo('midday', 1000, '12:28'), show('c0'), pause(500), read('c0'), type(3800), at('12:29'), show('c2'), pause(1700), tap('c2', 0), show('c3'), pause(400), read('c3'), type(900), show('c4'), pause(2000)],
+          },
+          { // 14:05 It makes the call
+            ms: 10600,
+            acts: [skyTo('afternoon', 1000, '14:05'), show('k0'), voice('k0', 3), type(900), show('k1'), pause(1500), at('14:12'), show('k2'), pause(1100), type(900), show('k3'), pause(2400)],
           },
           { // 15:40 It sees what you see
             ms: 7800,
