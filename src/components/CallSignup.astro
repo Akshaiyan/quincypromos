@@ -108,6 +108,9 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
         </div>
       </div>
     </div>
+    <p class="su-minifoot">
+      © {year} Quincy. Built in Reading, UK, by <a href={site.founderLinkedIn} rel="noopener" target="_blank">{site.founderName}</a>.
+    </p>
   </div>
 
   <!-- ============ 2. the sunrise ============ -->
@@ -152,7 +155,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
 
 <script>
   type Status = { id: string; memberNo: number; founding: boolean; total: number; createdAt: string; invited: boolean };
-  type LenisLike = { velocity?: number; scrollTo: (t: HTMLElement | number, o?: object) => void };
+  type LenisLike = { velocity?: number; scrollTo: (t: HTMLElement | number, o?: object) => void; resize?: () => void };
 
   const section = document.querySelector<HTMLElement>('[data-signup]');
   if (section) {
@@ -277,8 +280,11 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
     }
 
     // ---------- scene 2: the sunrise ----------
+    // It's the reward for joining: until you do, the page ends at the sign-up.
     const end = section.querySelector<HTMLElement>('[data-su-end]')!;
     const endStage = section.querySelector<HTMLElement>('[data-su-end-stage]')!;
+    let snapSunrise = () => undefined as void;
+    section.classList.add('is-gated');
     if (still) {
       endStage.style.setProperty('--p', '1');
     } else {
@@ -300,7 +306,19 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       window.addEventListener('scroll', measure, { passive: true });
       window.addEventListener('resize', measure);
       measure();
+      // when the sunrise appears below, start it from the dark, not from its last frame
+      snapSunrise = () => {
+        measure();
+        current = target;
+        endStage.style.setProperty('--p', current.toFixed(4));
+      };
     }
+    const unlockSunrise = () => {
+      if (!section.classList.contains('is-gated')) return;
+      section.classList.remove('is-gated');
+      lenis()?.resize?.();
+      snapSunrise();
+    };
 
     // ---------- the form ----------
     const form = section.querySelector<HTMLFormElement>('[data-call-form]')!;
@@ -342,6 +360,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       form.hidden = true;
       done.hidden = false;
       section.classList.add('is-done');
+      unlockSunrise();
       if (focus) done.focus({ preventScroll: true });
     };
     const showMember = (st: Status, focus = true) => {
@@ -362,6 +381,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       const l = lenis();
       if (still || !l) return;
       window.setTimeout(() => {
+        l.resize?.();
         l.scrollTo(end, {
           offset: end.offsetHeight - window.innerHeight,
           duration: 6.5,
@@ -891,6 +911,23 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       border-radius: calc(clamp(22rem, 56svh, 30rem) * 9 / 18.5 * 0.165);
     }
   }
+
+  /* until you join, the page ends here; joining unlocks the sunrise */
+  .su.is-gated .su-end { display: none; }
+  .su-minifoot {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1.25rem;
+    z-index: 1;
+    text-align: center;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.42);
+  }
+  .su-minifoot a { color: rgba(255, 255, 255, 0.7); }
+  .su.is-gated .su-minifoot { display: block; }
+  .su.is-gated .su-stage { padding-bottom: clamp(5rem, 4rem + 3vw, 7rem); }
 
   /* ================= scene 2: the sunrise ================= */
   .su-end { position: relative; }
