@@ -8,22 +8,23 @@ import Chat from '../components/Chat.astro';
 import LockScreen from '../components/LockScreen.astro';
 import Demo from '../components/Demo.astro';
 import CallSignup from '../components/CallSignup.astro';
+import HeroSignup from '../components/HeroSignup.astro';
 import Generations from '../components/Generations.astro';
 import OtherWay from '../components/OtherWay.astro';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const title = 'Quincy: your assistant, not theirs';
+const title = 'Quincy: life admin, handled';
 const description =
-  'Quincy is a voice-first assistant that works across everything you use. It makes the calls, books and buys, runs your devices and works with any AI, and nothing goes out without your yes.';
+  'Hand Quincy the calls, bookings and emails you keep putting off. It does them for you, and asks before anything sends, books or pays. Join the private beta.';
 
 const joinHref = '#join';
 const canonical = new URL('/', Astro.site).href;
 const ogImage = new URL('/og.png', Astro.site).href;
 
 const words = (text: string, start = 0) => text.split(' ').map((w, i) => ({ w, i: start + i }));
-const h1a = words('Your assistant.');
-const h1b = words('Not theirs.', h1a.length);
+const h1a = words('Life admin,');
+const h1b = words('handled.', h1a.length);
 
 // Hero reel: one real day with Quincy, looping through the night.
 const reelSkies = {
@@ -199,7 +200,7 @@ const faqs = [
   },
   {
     q: 'When can I try it?',
-    a: 'Quincy is in private beta. Leave your name and email at the bottom of this page. We’re letting people in in small batches, and we’ll email you when your spot opens.',
+    a: 'Quincy is in private beta. Leave your email at the top or bottom of this page and we’ll send you a welcome email straight away. We’re letting people in in small batches so every errand goes right, and we’ll email you when your spot opens.',
   },
 ];
 ---
@@ -240,7 +241,7 @@ const faqs = [
           <a href="#how">How it works</a>
           <a href="#faq">FAQ</a>
         </nav>
-        <a class="btn btn-dark btn-sm" href={joinHref} data-join>Join the beta</a>
+        <a class="btn btn-dark btn-sm" href={joinHref} data-join>Get my invite</a>
       </div>
     </header>
 
@@ -265,12 +266,11 @@ const faqs = [
               <span class="line soft">{h1b.map(({ w, i }) => <><span class="w" style={`--i:${i}`}>{w}</span>{' '}</>)}</span>
             </h1>
             <p class="lede hero-lede">
-              Every tech giant is building an assistant that keeps you inside its walls. Quincy works across all of
-              them. Ask once and it finishes the job: it rings the dentist, orders lunch, prints the form. Your memory
-              stays yours, and nothing goes out without your yes.
+              Hand Quincy the calls, bookings and emails you keep putting off. Ask once and it does them for you: it
+              rings the dentist, books the table, chases the reply.
             </p>
+            <HeroSignup />
             <div class="hero-actions">
-              <a class="btn btn-dark" href={joinHref} data-join>Join the beta</a>
               <a class="text-link" href="#proactive">See it follow through</a>
             </div>
           </div>
@@ -1431,7 +1431,7 @@ const faqs = [
     flex-wrap: wrap;
     align-items: center;
     gap: 1rem 1.75rem;
-    margin-top: 2.25rem;
+    margin-top: 1rem;
   }
   .hero-stage {
     margin: 0;

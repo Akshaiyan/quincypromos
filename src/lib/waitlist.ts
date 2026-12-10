@@ -1,11 +1,13 @@
-// The Quincy beta list: people leave their name and email, and we email them when their spot opens.
-// Older sign-ups may have a WhatsApp number instead of an email; both are kept.
+// The Quincy beta list: people leave their email (a name is optional), get a welcome email straight
+// away, and get another when their spot opens. Older sign-ups may have a WhatsApp number instead of an
+// email; both are kept.
 //
 // Storage: Postgres when DATABASE_URL is set (use this on Railway), otherwise a JSON file in
 // DATA_DIR (default ./data). The file is fine on your laptop but is wiped on every Railway
 // deploy unless DATA_DIR points at a Railway volume.
 
 import { randomBytes } from 'node:crypto';
+import { sendWelcome } from './email';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
@@ -18,11 +20,13 @@ export type Member = {
   email: string | null;
   phone: string | null; // older sign-ups only
   device: string | null;
-  firstJob: string | null;
+  firstJob: string | null; // their answer to: what's the first errand you'd hand Quincy?
   referredBy: string | null;
+  source: string | null; // where they came from, e.g. tiktok / social / bio
+  form: string | null; // which form they used: hero or bottom
   ticketsUsed: number;
   priority: number;
-  consent: boolean;
+  consent: boolean; // ticked "also email me occasional Quincy news". The invite emails don't need it.
   createdAt: string;
   invitedAt: string | null;
 };
@@ -34,13 +38,18 @@ export type Status = {
   total: number;
   createdAt: string;
   invited: boolean;
+  answered: boolean; // they've told us their first errand
 };
 
 export type JoinInput = {
   email: string;
-  name: string;
-  consent: boolean;
+  name?: string;
+  updates: boolean; // opted in to occasional news, separate from the invite emails
+  source?: string;
+  form?: string;
 };
+
+export const FIRST_JOBS = ['call', 'food', 'booking', 'email', 'other'] as const;
 
 export class JoinError extends Error {
   constructor(public field: string, message: string) {
@@ -49,6 +58,9 @@ export class JoinError extends Error {
 }
 
 // ---------- validation ----------
+
+export const cleanTag = (raw: unknown, max = 120) =>
+  String(raw ?? '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) || null;
 
 export function cleanName(raw: unknown): string | null {
   return String(raw ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) || null;
@@ -156,6 +168,8 @@ class PgStore implements Store {
         .then(() => this.pool!.query('ALTER TABLE members ADD COLUMN IF NOT EXISTS email text'))
         .then(() => this.pool!.query('ALTER TABLE members ALTER COLUMN phone DROP NOT NULL'))
         .then(() => this.pool!.query('CREATE UNIQUE INDEX IF NOT EXISTS members_email_key ON members (email)'))
+        .then(() => this.pool!.query('ALTER TABLE members ADD COLUMN IF NOT EXISTS source text'))
+        .then(() => this.pool!.query('ALTER TABLE members ADD COLUMN IF NOT EXISTS form text'))
         .then(() => undefined);
     }
     await this.ready;
@@ -171,6 +185,8 @@ class PgStore implements Store {
       device: (r.device as string) ?? null,
       firstJob: (r.first_job as string) ?? null,
       referredBy: (r.referred_by as string) ?? null,
+      source: (r.source as string) ?? null,
+      form: (r.form as string) ?? null,
       ticketsUsed: Number(r.tickets_used),
       priority: Number(r.priority),
       consent: Boolean(r.consent),
@@ -191,15 +207,15 @@ class PgStore implements Store {
   byCode(code: string) { return this.one('SELECT * FROM members WHERE code = $1', [code]); }
   async insert(m: Member) {
     await (await this.db()).query(
-      `INSERT INTO members (id, code, name, email, phone, device, first_job, referred_by, tickets_used, priority, consent, created_at, invited_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
-      [m.id, m.code, m.name, m.email, m.phone, m.device, m.firstJob, m.referredBy, m.ticketsUsed, m.priority, m.consent, m.createdAt, m.invitedAt],
+      `INSERT INTO members (id, code, name, email, phone, device, first_job, referred_by, tickets_used, priority, consent, created_at, invited_at, source, form)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+      [m.id, m.code, m.name, m.email, m.phone, m.device, m.firstJob, m.referredBy, m.ticketsUsed, m.priority, m.consent, m.createdAt, m.invitedAt, m.source, m.form],
     );
   }
   async update(m: Member) {
     await (await this.db()).query(
-      'UPDATE members SET tickets_used = $2, priority = $3, invited_at = $4 WHERE id = $1',
-      [m.id, m.ticketsUsed, m.priority, m.invitedAt],
+      'UPDATE members SET tickets_used = $2, priority = $3, invited_at = $4, first_job = $5 WHERE id = $1',
+      [m.id, m.ticketsUsed, m.priority, m.invitedAt, m.firstJob],
     );
   }
   async exclusive<T>(fn: () => Promise<T>): Promise<T> {
@@ -236,26 +252,25 @@ function statusOf(m: Member, list: Member[]): Status {
     total: list.length,
     createdAt: m.createdAt,
     invited: Boolean(m.invitedAt),
+    answered: Boolean(m.firstJob),
   };
 }
 
 export type JoinResult =
-  | (Status & { existing: false })
+  | (Status & { existing: false; emailed: boolean })
   // That email is already on the list. Without checking it's really them, we only say so.
   | { existing: true; founding: boolean; invited: boolean };
 
 export async function join(input: JoinInput): Promise<JoinResult> {
   const name = cleanName(input.name);
-  if (!name) throw new JoinError('name', 'Add your name so we know who to email.');
   const email = cleanEmail(input.email);
-  if (!input.consent) throw new JoinError('consent', 'Tick the box so we can email you about the beta.');
 
   const s = getStore();
-  return s.exclusive(async () => {
+  const result = await s.exclusive(async () => {
     const existing = await s.byEmail(email);
     if (existing) {
       const st = statusOf(existing, await s.all());
-      return { existing: true, founding: st.founding, invited: st.invited };
+      return { existing: true as const, founding: st.founding, invited: st.invited };
     }
     const list = await s.all();
     const maxPriority = list.reduce((mx, m) => Math.max(mx, m.priority), 0);
@@ -270,16 +285,40 @@ export async function join(input: JoinInput): Promise<JoinResult> {
       device: null,
       firstJob: null,
       referredBy: null,
+      source: cleanTag(input.source),
+      form: cleanTag(input.form, 20),
       ticketsUsed: 0,
       priority: Math.floor(maxPriority) + 1,
-      consent: true,
+      consent: input.updates === true,
       createdAt: new Date().toISOString(),
       invitedAt: null,
     };
     await s.insert(member);
     const status = statusOf(member, [...list, member]);
     notifyQuincy(member, status).catch(() => undefined);
-    return { ...status, existing: false as const };
+    return { existing: false as const, status, member };
+  });
+  if (result.existing) return result;
+
+  // The welcome email goes out straight away. It's sent outside the queue lock, so a slow email
+  // service never holds up anyone else signing up, and a failed email never loses a sign-up.
+  const emailed = await sendWelcome(result.member).catch((e) => {
+    console.error('welcome email failed', e);
+    return false;
+  });
+  return { ...result.status, existing: false as const, emailed };
+}
+
+// Their answer to "What's the first errand you'd hand Quincy?", asked after signing up
+export async function setFirstJob(id: string, job: unknown) {
+  const pick = FIRST_JOBS.find((j) => j === job);
+  if (!pick) throw new JoinError('job', 'Pick one of the options.');
+  const s = getStore();
+  return s.exclusive(async () => {
+    const m = await s.byId(id);
+    if (!m) return false;
+    await s.update({ ...m, firstJob: pick });
+    return true;
   });
 }
 
@@ -292,9 +331,9 @@ export async function statusFor(id: string): Promise<Status | null> {
 export async function exportCsv() {
   const list = byJoinOrder(await getStore().all());
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const head = ['member_no', 'name', 'email', 'phone', 'joined', 'invited'];
+  const head = ['member_no', 'name', 'email', 'phone', 'joined', 'invited', 'news_opt_in', 'first_errand', 'source', 'form'];
   const lines = list.map((m, i) =>
-    [i + 1, m.name, m.email, m.phone, m.createdAt, m.invitedAt].map(esc).join(','),
+    [i + 1, m.name, m.email, m.phone, m.createdAt, m.invitedAt, m.consent ? 'yes' : 'no', m.firstJob, m.source, m.form].map(esc).join(','),
   );
   return [head.join(','), ...lines].join('\n');
 }
@@ -318,6 +357,7 @@ async function notifyQuincy(m: Member, st: Status) {
         callRequested: false,
         email: m.email,
         name: m.name,
+        source: m.source,
         memberNo: st.memberNo,
         founding: st.founding,
         joinedAt: m.createdAt,

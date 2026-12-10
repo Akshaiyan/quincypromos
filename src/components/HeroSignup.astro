@@ -1,0 +1,140 @@
+---
+// The sign-up in the hero, so someone arriving from a video can join without scrolling.
+// Email only. The news box is optional and unticked; the invite emails don't need it.
+import AfterSignup from './AfterSignup.astro';
+---
+
+<div class="hs-wrap">
+  <form class="hs" data-hero-form novalidate>
+    <div class="hs-row">
+      <label class="sr-only" for="hero-email">Your email</label>
+      <input
+        id="hero-email"
+        class="hs-input"
+        type="email"
+        inputmode="email"
+        autocomplete="email"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="Your email"
+        required
+        data-hero-email
+      />
+      <button class="btn btn-dark hs-btn" type="submit" data-hero-submit>Get my invite</button>
+    </div>
+    <p class="hs-trust">Quincy always asks before it sends, books or pays. It’s in private beta, and we’re letting people in in small batches so every errand goes right.</p>
+    <label class="hs-ok">
+      <input type="checkbox" data-hero-updates />
+      <span>Also email me occasional Quincy news</span>
+    </label>
+    <input type="text" name="q_trap_7x" class="hs-hp" tabindex="-1" autocomplete="off" aria-hidden="true" data-lpignore="true" data-1p-ignore data-bwignore="true" data-form-type="other" data-hero-hp />
+    <p class="hs-error" role="alert" data-hero-error></p>
+  </form>
+
+  <div class="hs-done" data-hero-done hidden tabindex="-1">
+    <AfterSignup tone="light" />
+  </div>
+</div>
+
+<script>
+  import { join, onMember } from '../lib/joinClient';
+
+  const form = document.querySelector<HTMLFormElement>('[data-hero-form]');
+  if (form) {
+    const email = form.querySelector<HTMLInputElement>('[data-hero-email]')!;
+    const updates = form.querySelector<HTMLInputElement>('[data-hero-updates]')!;
+    const trap = form.querySelector<HTMLInputElement>('[data-hero-hp]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-hero-submit]')!;
+    const error = form.querySelector<HTMLElement>('[data-hero-error]')!;
+    const done = document.querySelector<HTMLElement>('[data-hero-done]')!;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.textContent = '';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) {
+        error.textContent = 'That doesn’t look like an email address. Check it and try again.';
+        email.focus();
+        return;
+      }
+      submit.disabled = true;
+      submit.textContent = 'Saving…';
+      const out = await join(email.value.trim(), updates.checked, 'hero', trap.value);
+      submit.disabled = false;
+      submit.textContent = 'Get my invite';
+      if (!out.ok) {
+        error.textContent = out.error;
+        if (out.field === 'email') email.focus();
+      }
+    });
+
+    onMember((m) => {
+      form.hidden = true;
+      done.hidden = false;
+      if (m.form === 'hero') done.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  .hs-wrap { margin-top: 2.25rem; max-width: 31rem; }
+  .hs[hidden], .hs-done[hidden] { display: none; }
+  .hs-row { display: flex; gap: 0.5rem; }
+  .hs-input {
+    flex: 1;
+    min-width: 0;
+    height: 3.25rem;
+    padding: 0 1rem;
+    border: 1.5px solid rgba(35, 26, 41, 0.2);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--ink);
+    font: 500 1.0625rem var(--sans);
+    transition: border-color 150ms ease, background-color 900ms ease, color 900ms ease;
+  }
+  .hs-input::placeholder { color: var(--ink-faint); }
+  .hs-input:focus { outline: none; border-color: var(--ink); background: #fff; }
+  .hs-btn { min-height: 3.25rem; flex: none; }
+  .hs-trust { margin-top: 0.85rem; font-size: 0.95rem; line-height: 1.5; color: var(--ink-soft); transition: color 900ms ease; }
+  .hs-ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 0.7rem;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: color 900ms ease;
+  }
+  .hs-ok input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--ink); }
+  .hs-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .hs-error { min-height: 1.4em; margin-top: 0.5rem; font-size: 0.95rem; color: #a3261c; }
+  .hs-error:empty { min-height: 0; margin: 0; }
+  .hs-done { outline: none; animation: hsdone 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes hsdone { from { opacity: 0; transform: translateY(12px); } }
+
+  /* the hero goes dark at night in the reel */
+  :global(.hero.is-night) .hs-input { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.32); color: #fff; }
+  :global(.hero.is-night) .hs-input::placeholder { color: rgba(255, 255, 255, 0.55); }
+  :global(.hero.is-night) .hs-input:focus { border-color: #fff; }
+  :global(.hero.is-night) .hs-trust,
+  :global(.hero.is-night) .hs-ok { color: rgba(255, 255, 255, 0.78); }
+  :global(.hero.is-night) .hs-ok input { accent-color: #fff; }
+  :global(.hero.is-night) .hs-error { color: #ffb59a; }
+
+  @media (max-width: 960px) {
+    .hs-wrap { margin-inline: auto; }
+    /* the hero is centred on narrower screens, so the welcome is too */
+    .hs-done :global(.as) { text-align: center; }
+    .hs-done :global(.as-text) { margin-inline: auto; }
+    .hs-done :global(.as-chips),
+    .hs-done :global(.as-share-row) { justify-content: center; }
+  }
+  @media (max-width: 440px) {
+    .hs-row { flex-direction: column; }
+    .hs-input { flex: none; }
+    .hs-btn { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hs-done { animation: none; }
+  }
+</style>

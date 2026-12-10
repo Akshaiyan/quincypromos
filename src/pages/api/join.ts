@@ -20,8 +20,10 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   try {
     const result = await join({
       email: body.email as string,
-      name: body.name as string,
-      consent: body.consent === true,
+      name: body.name as string | undefined,
+      updates: body.updates === true,
+      source: body.source as string | undefined,
+      form: body.form as string | undefined,
     });
     return json(result, result.existing ? 200 : 201);
   } catch (e) {

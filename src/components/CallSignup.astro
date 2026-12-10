@@ -1,6 +1,8 @@
 ---
-// The sign-up: leave your name and email to join the private beta. People are let in in small batches
-// and get an email when their spot opens. Every "Join the beta" button on the page scrolls here.
+// The sign-up: leave your email to join the private beta. A welcome email goes out straight away;
+// people are let in in small batches and get another email when their spot opens. Every
+// "Get my invite" button on the page scrolls here. (There's a second form in the hero; whichever
+// one someone uses, both show they're on the list. See src/lib/joinClient.ts.)
 //
 // Two full-bleed scenes:
 //  1. The call. The room goes dark, the headline lands, and a phone drifts down out of the haze,
@@ -8,6 +10,7 @@
 //  2. The sunrise. Pinned while you scroll: a line of light on the horizon, the sun breaking,
 //     rays, a flash, and "quincy" rising out of the horizon letter by letter. Then the footer.
 import site from '../../site.config.mjs';
+import AfterSignup from './AfterSignup.astro';
 
 const year = new Date().getFullYear();
 const line1 = 'Every assistant so far has waited for you.'.split(' ');
@@ -78,18 +81,6 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       <div class="su-side">
         <form class="su-form su-rise" style="--t:3.5s" data-call-form novalidate>
           <div class="su-row">
-            <label class="sr-only" for="join-name">Your name</label>
-            <input
-              id="join-name"
-              class="su-input"
-              type="text"
-              autocomplete="name"
-              autocapitalize="words"
-              maxlength="40"
-              placeholder="Your name"
-              required
-              data-call-name
-            />
             <label class="sr-only" for="join-email">Your email</label>
             <input
               id="join-email"
@@ -103,22 +94,22 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
               required
               data-call-email
             />
-            <button class="su-btn" type="submit" data-call-submit>Join the beta</button>
+            <button class="su-btn" type="submit" data-call-submit>Get my invite</button>
           </div>
+          <p class="su-trust">Quincy always asks before it sends, books or pays.</p>
           <label class="su-ok">
-            <input type="checkbox" required data-call-consent />
+            <input type="checkbox" data-call-updates />
             <span class="su-box" aria-hidden="true"></span>
-            <span>Email me about the Quincy beta.</span>
+            <span>Also email me occasional Quincy news</span>
           </label>
           <!-- spam trap: a name AutoFill and password managers don't recognise, so only bots fill it -->
           <input type="text" name="q_trap_7x" class="su-hp" tabindex="-1" autocomplete="off" aria-hidden="true" data-lpignore="true" data-1p-ignore data-bwignore="true" data-form-type="other" data-call-hp />
           <p class="su-error" role="alert" data-call-error></p>
-          <p class="su-small">We’re letting people in in small batches. Your email is only used for the Quincy beta, and it’s deleted if you ask.</p>
+          <p class="su-small">Private beta. We’re letting people in in small batches so every errand goes right. We’ll email you straight away, and again when your spot opens. Your email is deleted if you ask.</p>
         </form>
 
         <div class="su-done" data-call-done hidden tabindex="-1">
-          <p class="su-no" data-call-no></p>
-          <p class="su-done-text" data-call-text></p>
+          <AfterSignup tone="dark" />
         </div>
       </div>
     </div>
@@ -168,7 +159,8 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
 </section>
 
 <script>
-  type Status = { id: string; memberNo: number; founding: boolean; total: number; createdAt: string; invited: boolean };
+  import { join, onMember } from '../lib/joinClient';
+
   type LenisLike = { velocity?: number; scrollTo: (t: HTMLElement | number, o?: object) => void; resize?: () => void };
 
   const section = document.querySelector<HTMLElement>('[data-signup]');
@@ -338,25 +330,15 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
 
     // ---------- the form ----------
     const form = section.querySelector<HTMLFormElement>('[data-call-form]')!;
-    const nameIn = section.querySelector<HTMLInputElement>('[data-call-name]')!;
     const emailIn = section.querySelector<HTMLInputElement>('[data-call-email]')!;
-    const consent = section.querySelector<HTMLInputElement>('[data-call-consent]')!;
+    const updates = section.querySelector<HTMLInputElement>('[data-call-updates]')!;
     const honeypot = section.querySelector<HTMLInputElement>('[data-call-hp]')!;
     const submit = section.querySelector<HTMLButtonElement>('[data-call-submit]')!;
     const error = section.querySelector<HTMLElement>('[data-call-error]')!;
     const done = section.querySelector<HTMLElement>('[data-call-done]')!;
-    const no = section.querySelector<HTMLElement>('[data-call-no]')!;
-    const text = section.querySelector<HTMLElement>('[data-call-text]')!;
-    const KEY = 'quincy-member';
-    const store = {
-      get: () => { try { return localStorage.getItem(KEY); } catch { return null; } },
-      set: (v: string) => { try { localStorage.setItem(KEY, v); } catch { /* private mode */ } },
-      del: () => { try { localStorage.removeItem(KEY); } catch { /* private mode */ } },
-    };
 
-    // Once you've signed up, the call on screen picks up and the timer starts
+    // Once you've signed up, the call on screen picks up
     const cpSub = section.querySelector<HTMLElement>('[data-cp-sub]')!;
-    let timer = 0;
     const answer = () => {
       if (section.classList.contains('is-answered')) return;
       section.classList.add('is-answered');
@@ -365,34 +347,11 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
         run();
       }
       cpSub.textContent = 'You’re on the list';
-      window.clearInterval(timer);
     };
 
-    const showDone = (title: string, body: string, focus = true) => {
-      answer();
-      no.textContent = title;
-      text.textContent = body;
-      form.hidden = true;
-      done.hidden = false;
-      section.classList.add('is-done');
-      unlockSunrise();
-      if (focus) done.focus({ preventScroll: true });
-    };
-    const showMember = (st: Status, focus = true) => {
-      if (st.invited) {
-        showDone('Your spot is open.', 'Check your email for your invite to Quincy.', focus);
-      } else {
-        showDone('Welcome to what comes after the chatbot.', `You’re on the list for the Quincy beta. We’re letting people in in small batches, and we’ll email you when your spot opens.`, focus);
-      }
-      document.querySelectorAll<HTMLElement>('.site-header [data-join]').forEach((b) => { b.textContent = 'You’re in'; });
-    };
-    const fail = (msg: string, field?: HTMLElement) => {
-      error.textContent = msg;
-      field?.focus();
-    };
-
-    // The reward for signing up: a beat to see the welcome, then a glide down into the sunrise
-    const riseAfter = () => {
+    // The reward for signing up here: a beat to see the welcome, then a glide down into the sunrise.
+    // If there's a question to answer first, the glide waits until they've answered it.
+    const riseAfter = (delay = 600) => {
       const l = lenis();
       if (still || !l) return;
       window.setTimeout(() => {
@@ -403,46 +362,47 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
           duration: 7,
           easing: (t: number) => 1 - (1 - t) ** 3,
         });
-      }, 600);
+      }, delay);
     };
+
+    // Whichever form they used (this one, the hero's, or an earlier visit), show they're on the list
+    onMember((m) => {
+      answer();
+      form.hidden = true;
+      done.hidden = false;
+      section.classList.add('is-done');
+      unlockSunrise();
+      document.querySelectorAll<HTMLElement>('.site-header [data-join]').forEach((b) => { b.textContent = 'You’re in'; });
+      if (m.form === 'bottom') {
+        done.focus({ preventScroll: true });
+        if (m.id && !m.answered && !m.invited) {
+          window.addEventListener('quincy:answered', () => riseAfter(1400), { once: true });
+        } else {
+          riseAfter();
+        }
+      }
+    });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       error.textContent = '';
-      if (!nameIn.value.trim()) return fail('Add your name so we know who to email.', nameIn);
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailIn.value.trim())) return fail('That doesn’t look like an email address. Check it and try again.', emailIn);
-      if (!consent.checked) return fail('Tick the box so we can email you about the beta.', consent);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailIn.value.trim())) {
+        error.textContent = 'That doesn’t look like an email address. Check it and try again.';
+        emailIn.focus();
+        return;
+      }
       submit.disabled = true;
       submit.textContent = 'Saving…';
-      try {
-        const res = await fetch('/api/join', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ name: nameIn.value, email: emailIn.value, consent: true, website: honeypot.value }),
-        });
-        const out = await res.json().catch(() => ({}));
-        if (res.status === 422) return fail(out.error ?? 'Check your details and try again.', out.field === 'consent' ? consent : out.field === 'name' ? nameIn : emailIn);
-        if (!res.ok) return fail(out.error ?? 'That didn’t go through. Try again in a minute.');
-        if (out.existing) {
-          riseAfter();
-          showDone(
-            out.invited ? 'You’re already in.' : 'You’re already on the list.',
-            out.invited ? 'Your invite went to that email. Check your inbox.' : 'We’ll email you at that address when your spot opens.',
-          );
-          return;
-        }
-        store.set(out.id);
-        showMember(out as Status);
-        riseAfter();
-      } catch {
-        fail('You look offline. Check your connection and try again.');
-      } finally {
-        submit.disabled = false;
-        submit.textContent = 'Join the beta';
+      const out = await join(emailIn.value.trim(), updates.checked, 'bottom', honeypot.value);
+      submit.disabled = false;
+      submit.textContent = 'Get my invite';
+      if (!out.ok) {
+        error.textContent = out.error;
+        if (out.field === 'email') emailIn.focus();
       }
     });
 
-    // Every "Join the beta" button glides here; the scene plays faster so the form is ready
+    // Every "Get my invite" button glides here; the scene plays faster so the form is ready
     const sideBySide = window.matchMedia('(min-width: 1080px)');
     document.querySelectorAll<HTMLAnchorElement>('[data-join]').forEach((a) =>
       a.addEventListener('click', (e) => {
@@ -459,20 +419,10 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
           if (l) l.scrollTo(f, { offset: -(window.innerHeight - f.offsetHeight) / 2, duration: 1.8 });
           else f.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
         }
-        if (!form.hidden) setTimeout(() => nameIn.focus({ preventScroll: true }), still ? 0 : 1600);
+        if (!form.hidden) setTimeout(() => emailIn.focus({ preventScroll: true }), still ? 0 : 1600);
       }),
     );
 
-    const saved = store.get();
-    if (saved) {
-      fetch(`/api/me?id=${encodeURIComponent(saved)}`)
-        .then((r) => {
-          if (r.status === 404) store.del();
-          return r.ok ? r.json() : null;
-        })
-        .then((st: Status | null) => { if (st) showMember(st, false); })
-        .catch(() => undefined);
-    }
   }
 </script>
 
@@ -877,8 +827,8 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
     display: flex;
     align-items: flex-start;
     gap: 0.7rem;
-    margin-top: 1.1rem;
-    font-size: 0.98rem;
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
     line-height: 1.4;
     color: rgba(255, 255, 255, 0.82);
     cursor: pointer;
@@ -898,6 +848,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
     background: var(--dawn-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.8 8.4l2.7 2.7 5.7-6.1' fill='none' stroke='%23231a29' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
   }
   .su-ok input:focus-visible + .su-box { outline: 2px solid #fff; outline-offset: 2px; }
+  .su-trust { margin-top: 0.9rem; font-size: 0.98rem; line-height: 1.45; color: rgba(255, 255, 255, 0.82); }
   .su-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .su-error { min-height: 1.4em; margin-top: 0.75rem; font-size: 0.95rem; color: #ffb59a; }
   .su-small { margin-top: 0.25rem; font-size: 0.85rem; line-height: 1.45; color: rgba(255, 255, 255, 0.5); }

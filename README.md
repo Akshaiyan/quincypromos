@@ -28,25 +28,46 @@ Other optional variables:
 
 | Variable | What it does |
 | --- | --- |
-| `QUINCY_WEBHOOK_URL` | Each new sign-up is POSTed here as JSON (`event`, `callRequested`, `phone`, `name`, `memberNo`, `founding`, `joinedAt`), so Quincy can call them on WhatsApp straight away. |
+| `RESEND_API_KEY` | Turns on the welcome email. Get a key from resend.com after verifying your domain there (step below). |
+| `EMAIL_FROM` | Who the welcome email is from, e.g. `Akshaiyan at Quincy <hello@meetquincy.com>`. Must be on the domain you verified in Resend. |
+| `EMAIL_REPLY_TO` | Optional. Where replies to the welcome email go, if not the From address. |
+| `QUINCY_WEBHOOK_URL` | Each new sign-up is POSTed here as JSON (`event`, `email`, `name`, `source`, `memberNo`, `founding`, `joinedAt`). |
 | `QUINCY_WEBHOOK_SECRET` | Sent as `Authorization: Bearer …` with each webhook so Quincy knows it's really the site. |
 | `JOIN_RATE_LIMIT` | Sign-ups allowed per IP address every 10 minutes. Default 6. |
 
 ## 3. Signing up
 
-Every "Join the beta" button scrolls to the sign-up at the bottom of the page (`src/components/CallSignup.astro`). People leave one thing, their WhatsApp number, and tick a box giving Quincy permission to call and message them on WhatsApp to set them up.
+There are two sign-up forms: one in the hero, so people arriving from a video can join without scrolling, and one at the bottom (`src/components/HeroSignup.astro` and `src/components/CallSignup.astro`). Both ask for an email only. Every "Get my invite" button scrolls to the bottom one.
 
-- The first 50 people are **founding members**. They see "Founding member No. 07" and that Quincy will ring them. After 50, people are told they're next in line.
-- On that device the header button changes to "You're in", and the sign-up shows their status instead of the form.
-- If someone enters a number that's already on the list, they're only told it's already there.
+- **Consent:** joining means we'll email them about their invite. A separate, unticked box ("Also email me occasional Quincy news") records marketing consent; it shows as `news_opt_in` in the export. Only email news to people with `yes`.
+- **Welcome email:** sent the moment someone joins, from `src/lib/email.ts`. It never promises a call and never shows numbers. It asks them to reply with the first errand they'd hand Quincy. Someone already on the list doesn't get a second one.
+- **After joining**, people see "You're on the list", one optional question ("What's the first errand you'd hand Quincy?": a phone call, food order, booking, email or something else) and a button that opens their phone's share sheet. Their answer is saved as `first_errand`.
+- On that device the header button changes to "You're in", and both forms show their status.
 
-**See the list:** open `https://meetquincy.com/api/admin/export?key=YOUR_ADMIN_KEY` to download a CSV in the order people joined.
+**Turn on the welcome email (about 10 minutes):**
 
-**Mark someone as set up:** set `invited_at` for them in Railway's database view (or run `UPDATE members SET invited_at = now() WHERE phone = '+447700900123';`). Their status then says they're in.
+1. Sign up at resend.com and add the domain `meetquincy.com`. Resend shows a few DNS records; add them where the domain's DNS is managed and wait for Resend to say "Verified".
+2. Create an API key in Resend.
+3. In Railway → the website service → **Variables**, add `RESEND_API_KEY` (the key) and `EMAIL_FROM`, e.g. `Akshaiyan at Quincy <hello@meetquincy.com>`. Add `EMAIL_REPLY_TO` if replies should go to a different inbox.
+4. Redeploy and sign up with your own email to check it arrives. Until these are set, sign-ups still work; the page just doesn't mention the welcome email.
 
-**Have Quincy call people automatically:** set `QUINCY_WEBHOOK_URL` and each sign-up is sent to Quincy with `callRequested: true`, their number and whether they're a founding member.
+**Links for bios and captions:** use these instead of the bare domain, so every sign-up records where it came from:
 
-**Quincy's own WhatsApp number:** put it in `site.config.mjs` → `quincyWhatsApp` and people are told which number will ring, so they can save it.
+| Link | Records |
+| --- | --- |
+| `meetquincy.com/tt` | TikTok |
+| `meetquincy.com/ig` | Instagram |
+| `meetquincy.com/yt` | YouTube |
+| `meetquincy.com/x` | X |
+| `meetquincy.com/li` | LinkedIn |
+
+Add `?v=` to tag one video, e.g. `meetquincy.com/tt?v=dentist-call`. The source is saved with each sign-up (`source` in the export), so you can count sign-ups per video.
+
+**See the list:** open `https://meetquincy.com/api/admin/export?key=YOUR_ADMIN_KEY` to download a CSV in the order people joined, with `news_opt_in`, `first_errand`, `source` and which form they used.
+
+**Mark someone as invited:** set `invited_at` for them in Railway's database view (or run `UPDATE members SET invited_at = now() WHERE email = 'them@example.com';`). Their status then says their spot is open.
+
+**Quincy's own WhatsApp number:** put it in `site.config.mjs` → `quincyWhatsApp` if you want it shown.
 
 ## 4. Quincy's voice on the personality lines
 
