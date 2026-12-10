@@ -135,6 +135,11 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
         <p class="su-word">{letters.map((l) => <span class="l" style={`--i:${l.i}`}>{l.ch}</span>)}</p>
       </div>
 
+      <div class="su-welcome" data-su-welcome>
+        <p class="su-welcome-title">Welcome to what comes after the chatbot.</p>
+        <p class="su-welcome-text" data-su-welcome-text>You’re on the list. We’ll email you when your spot opens.</p>
+      </div>
+
       <div class="su-ground">
         <div class="su-ground-bg" aria-hidden="true"></div>
         <div class="su-flare su-flare-ground" aria-hidden="true"></div>
@@ -365,6 +370,30 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       }, delay);
     };
 
+    // From the top of the page to the sunrise without scrolling through everything: a quick fade
+    // to night, a jump to where the sunrise starts, then the usual glide up into it
+    const cutToSunrise = () => {
+      const l = lenis();
+      if (!l) return;
+      const veil = document.createElement('div');
+      veil.setAttribute('aria-hidden', 'true');
+      Object.assign(veil.style, {
+        position: 'fixed', inset: '0', zIndex: '1000', pointerEvents: 'none',
+        background: '#0b0a14', opacity: '0', transition: 'opacity 500ms ease',
+      });
+      document.body.append(veil);
+      requestAnimationFrame(() => requestAnimationFrame(() => { veil.style.opacity = '1'; }));
+      window.setTimeout(() => {
+        l.resize?.();
+        l.scrollTo(end, { immediate: true, force: true });
+        snapSunrise();
+        veil.style.transition = 'opacity 800ms ease';
+        veil.style.opacity = '0';
+        window.setTimeout(() => veil.remove(), 900);
+        riseAfter(200);
+      }, 560);
+    };
+
     // Glide to the call scene, playing it quickly so it's ready when you arrive
     const sideBySide = window.matchMedia('(min-width: 1080px)');
     const goToCall = (duration: number, then?: () => void) => {
@@ -395,7 +424,15 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
     };
 
     // Whichever form they used (this one, the hero's, or an earlier visit), show they're on the list
+    const welcomeText = section.querySelector<HTMLElement>('[data-su-welcome-text]')!;
     onMember((m) => {
+      welcomeText.textContent = m.invited
+        ? 'Your spot is open. Check your email for your invite.'
+        : m.existing
+          ? 'You’re already on the list. We’ll email you when your spot opens.'
+          : m.emailed
+            ? 'You’re on the list, and your welcome email is on its way. Can’t see it? Check your junk or promotions folder.'
+            : 'You’re on the list. We’ll email you when your spot opens.';
       answer();
       form.hidden = true;
       done.hidden = false;
@@ -406,14 +443,23 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
         done.focus({ preventScroll: true });
         thenSunrise(m);
       } else if (m.form === 'hero' && !still && lenis()) {
-        // Joined at the top: a beat to see it worked, then down to the call, which picks up,
-        // and from there into the sunrise
-        window.setTimeout(() => {
-          goToCall(2.6, () => {
-            done.focus({ preventScroll: true });
-            thenSunrise(m, 1600);
-          });
-        }, 700);
+        // Joined at the top: time to read the confirmation there, then straight into the sunrise.
+        // Answering the question (or "Not now") goes sooner; starting to answer or scrolling
+        // themselves means we wait for them rather than whisk them away.
+        const waits = Boolean(m.id && !m.answered && !m.invited);
+        let gone = false;
+        const go = (delay: number) => {
+          if (gone) return;
+          gone = true;
+          window.clearTimeout(timer);
+          window.setTimeout(cutToSunrise, delay);
+        };
+        const timer = window.setTimeout(() => go(0), waits ? 9000 : 6000);
+        const hold = () => window.clearTimeout(timer);
+        document.querySelector('[data-hero-done]')?.addEventListener('pointerdown', hold, { once: true });
+        window.addEventListener('wheel', hold, { once: true, passive: true });
+        window.addEventListener('touchmove', hold, { once: true, passive: true });
+        window.addEventListener('quincy:answered', () => go(1200), { once: true });
       }
     });
 
@@ -1042,6 +1088,49 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
   .su-halo .l { filter: none; }
 
   /* below the horizon: still water, the light and the word reflected */
+  /* the welcome, written in the sky once the sun is up */
+  .su-welcome {
+    --in: clamp(0, (var(--p) - 0.6) / 0.22, 1);
+    position: absolute;
+    left: 50%;
+    top: clamp(6rem, 13svh, 9rem);
+    z-index: 4;
+    width: min(36rem, calc(100% - 2.5rem));
+    translate: -50% 0;
+    text-align: center;
+    color: #fff;
+    opacity: var(--in);
+    transform: translateY(calc((1 - var(--in)) * 16px));
+    pointer-events: none;
+  }
+  .su-welcome-title {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 480;
+    font-size: clamp(1.6rem, 1.1rem + 2vw, 2.6rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    text-shadow: 0 2px 24px rgba(21, 17, 41, 0.45);
+  }
+  .su-welcome-text {
+    margin-top: 0.7rem;
+    font-size: clamp(0.98rem, 0.9rem + 0.3vw, 1.1rem);
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.88);
+    text-wrap: balance;
+    text-shadow: 0 1px 14px rgba(21, 17, 41, 0.55);
+  }
+  /* wide screens: one line each, high in the sky, clear of the big word (it's 34.5vw tall and
+     stands on the horizon at 79%), even on short laptop screens */
+  @media (min-width: 900px) {
+    .su-welcome {
+      top: clamp(1rem, calc(79svh - 34.5vw - 6.5rem), 3.5rem);
+      width: min(64rem, calc(100% - 3rem));
+    }
+    .su-welcome-title { font-size: clamp(1.6rem, 1rem + 1.4vw, 2.3rem); }
+    .su-welcome-text { margin-top: 0.5rem; font-size: 1rem; }
+  }
   .su-ground {
     position: absolute;
     inset: var(--horizon) 0 0 0;
