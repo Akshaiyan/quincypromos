@@ -86,22 +86,6 @@ export async function join(email: string, updates: boolean, form: string, trap =
   }
 }
 
-export async function answerFirstJob(job: string) {
-  const id = current?.id;
-  if (!id) return false;
-  try {
-    const res = await fetch('/api/first-job', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id, job }),
-    });
-    if (res.ok && current) current = { ...current, answered: true };
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
 // The phone's own share sheet; on a computer, copy the link instead
 export async function shareQuincy(): Promise<'shared' | 'copied' | 'failed'> {
   const url = `${location.origin}/?ref=share`;

@@ -135,15 +135,14 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
         <p class="su-word">{letters.map((l) => <span class="l" style={`--i:${l.i}`}>{l.ch}</span>)}</p>
       </div>
 
-      <div class="su-welcome" data-su-welcome>
-        <p class="su-welcome-title">Welcome to what comes after the chatbot.</p>
-        <p class="su-welcome-text" data-su-welcome-text>You’re on the list. We’ll email you when your spot opens.</p>
-      </div>
-
       <div class="su-ground">
         <div class="su-ground-bg" aria-hidden="true"></div>
         <div class="su-flare su-flare-ground" aria-hidden="true"></div>
         <p class="su-word su-mirror" aria-hidden="true">{letters.map((l) => <span class="l" style={`--i:${l.i}`}>{l.ch}</span>)}</p>
+        <div class="su-welcome" data-su-welcome>
+          <p class="su-welcome-title">Welcome to what comes after the chatbot.</p>
+          <p class="su-welcome-text" data-su-welcome-text>You’re on the list. We’ll email you when your spot opens.</p>
+        </div>
         <footer class="su-foot">
           <p><span class="dot" aria-hidden="true"></span>© {year} Quincy</p>
           <p>
@@ -411,19 +410,6 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       }
     };
 
-    // After the welcome: answer the question (or skip it), then on into the sunrise.
-    // They may answer in the hero before the glide gets here, so remember that.
-    let asked = false;
-    window.addEventListener('quincy:answered', () => { asked = true; });
-    const thenSunrise = (m: { id?: string; answered: boolean; invited: boolean }, delay = 600) => {
-      if (m.id && !m.answered && !m.invited && !asked) {
-        window.addEventListener('quincy:answered', () => riseAfter(1400), { once: true });
-      } else {
-        riseAfter(delay);
-      }
-    };
-
-    // Whichever form they used (this one, the hero's, or an earlier visit), show they're on the list
     const welcomeText = section.querySelector<HTMLElement>('[data-su-welcome-text]')!;
     onMember((m) => {
       welcomeText.textContent = m.invited
@@ -440,26 +426,12 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       unlockSunrise();
       document.querySelectorAll<HTMLElement>('.site-header [data-join]').forEach((b) => { b.textContent = 'You’re in'; });
       if (m.form === 'bottom') {
+        // a pause to read the confirmation beside the phone, then up into the sunrise
         done.focus({ preventScroll: true });
-        thenSunrise(m);
+        riseAfter(4500);
       } else if (m.form === 'hero' && !still && lenis()) {
-        // Joined at the top: time to read the confirmation there, then straight into the sunrise.
-        // Answering the question (or "Not now") goes sooner; starting to answer or scrolling
-        // themselves means we wait for them rather than whisk them away.
-        const waits = Boolean(m.id && !m.answered && !m.invited);
-        let gone = false;
-        const go = (delay: number) => {
-          if (gone) return;
-          gone = true;
-          window.clearTimeout(timer);
-          window.setTimeout(cutToSunrise, delay);
-        };
-        const timer = window.setTimeout(() => go(0), waits ? 9000 : 6000);
-        const hold = () => window.clearTimeout(timer);
-        document.querySelector('[data-hero-done]')?.addEventListener('pointerdown', hold, { once: true });
-        window.addEventListener('wheel', hold, { once: true, passive: true });
-        window.addEventListener('touchmove', hold, { once: true, passive: true });
-        window.addEventListener('quincy:answered', () => go(1200), { once: true });
+        // Joined at the top: a pause to read the confirmation there, then straight into the sunrise
+        window.setTimeout(cutToSunrise, 5500);
       }
     });
 
@@ -1088,49 +1060,43 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
   .su-halo .l { filter: none; }
 
   /* below the horizon: still water, the light and the word reflected */
-  /* the welcome, written in the sky once the sun is up */
+  /* the welcome, under the word once the sun is up, in the same dark ink */
   .su-welcome {
     --in: clamp(0, (var(--p) - 0.6) / 0.22, 1);
     position: absolute;
     left: 50%;
-    top: clamp(6rem, 13svh, 9rem);
+    top: clamp(0.75rem, 2.2svh, 1.6rem);
     z-index: 4;
-    width: min(36rem, calc(100% - 2.5rem));
+    width: min(46rem, calc(100% - 2.5rem));
     translate: -50% 0;
     text-align: center;
-    color: #fff;
+    color: #1f1726;
     opacity: var(--in);
-    transform: translateY(calc((1 - var(--in)) * 16px));
+    transform: translateY(calc((1 - var(--in)) * 12px));
     pointer-events: none;
   }
   .su-welcome-title {
     font-family: var(--serif);
     font-style: italic;
-    font-weight: 480;
-    font-size: clamp(1.6rem, 1.1rem + 2vw, 2.6rem);
-    line-height: 1.12;
-    letter-spacing: -0.02em;
+    font-weight: 500;
+    font-size: clamp(1.3rem, 0.95rem + 1.4vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
     text-wrap: balance;
-    text-shadow: 0 2px 24px rgba(21, 17, 41, 0.45);
   }
   .su-welcome-text {
-    margin-top: 0.7rem;
-    font-size: clamp(0.98rem, 0.9rem + 0.3vw, 1.1rem);
-    line-height: 1.5;
-    color: rgba(255, 255, 255, 0.88);
+    margin-top: 0.4rem;
+    font-size: clamp(0.9rem, 0.86rem + 0.15vw, 1rem);
+    font-weight: 500;
+    line-height: 1.45;
+    color: #2b2136;
     text-wrap: balance;
-    text-shadow: 0 1px 14px rgba(21, 17, 41, 0.55);
   }
-  /* wide screens: one line each, high in the sky, clear of the big word (it's 34.5vw tall and
-     stands on the horizon at 79%), even on short laptop screens */
   @media (min-width: 900px) {
-    .su-welcome {
-      top: clamp(1rem, calc(79svh - 34.5vw - 6.5rem), 3.5rem);
-      width: min(64rem, calc(100% - 3rem));
-    }
-    .su-welcome-title { font-size: clamp(1.6rem, 1rem + 1.4vw, 2.3rem); }
-    .su-welcome-text { margin-top: 0.5rem; font-size: 1rem; }
+    .su-welcome { width: min(64rem, calc(100% - 3rem)); }
   }
+  /* once the welcome is showing, the reflection steps back so the words read cleanly */
+  .su.is-done .su-mirror { opacity: 0.14; }
   .su-ground {
     position: absolute;
     inset: var(--horizon) 0 0 0;
@@ -1220,6 +1186,7 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
     .su.is-armed .su-end { height: 180vh; }
     .su-end-stage { --horizon: 70%; --S: min(92vw, 52svh); }
     .su-foot { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+    .su-foot p:nth-child(3) { display: none; }
     .su-foot p:nth-child(n) { justify-content: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) {

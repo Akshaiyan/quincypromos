@@ -41,7 +41,7 @@ There are two sign-up forms: one in the hero, so people arriving from a video ca
 
 - **Consent:** joining means we'll email them about their invite. A separate, unticked box ("Also email me occasional Quincy news") records marketing consent; it shows as `news_opt_in` in the export. Only email news to people with `yes`.
 - **Welcome email:** sent the moment someone joins, from `src/lib/email.ts`. It never promises a call and never shows numbers. It asks them to reply with the first errand they'd hand Quincy. Someone already on the list doesn't get a second one.
-- **After joining**, people see "You're on the list", one optional question ("What's the first errand you'd hand Quincy?": a phone call, food order, booking, email or something else) and a button that opens their phone's share sheet. Their answer is saved as `first_errand`.
+- **After joining**, people see "You're on the list" and a button that opens their phone's share sheet. After a pause to read it, the page glides into the sunrise at the bottom, where "Welcome to what comes after the chatbot." appears under the word.
 - On that device the header button changes to "You're in", and both forms show their status.
 
 **Turn on the welcome email (about 10 minutes):**
@@ -63,7 +63,7 @@ There are two sign-up forms: one in the hero, so people arriving from a video ca
 
 Add `?v=` to tag one video, e.g. `meetquincy.com/tt?v=dentist-call`. The source is saved with each sign-up (`source` in the export), so you can count sign-ups per video.
 
-**See the list:** open `https://meetquincy.com/api/admin/export?key=YOUR_ADMIN_KEY` to download a CSV in the order people joined, with `news_opt_in`, `first_errand`, `source` and which form they used.
+**See the list:** open `https://meetquincy.com/api/admin/export?key=YOUR_ADMIN_KEY` to download a CSV in the order people joined, with `news_opt_in`, `source` and which form they used.
 
 **Mark someone as invited:** set `invited_at` for them in Railway's database view (or run `UPDATE members SET invited_at = now() WHERE email = 'them@example.com';`). Their status then says their spot is open.
 

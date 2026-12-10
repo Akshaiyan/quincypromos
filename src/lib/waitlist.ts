@@ -49,7 +49,6 @@ export type JoinInput = {
   form?: string;
 };
 
-export const FIRST_JOBS = ['call', 'food', 'booking', 'email', 'other'] as const;
 
 export class JoinError extends Error {
   constructor(public field: string, message: string) {
@@ -309,19 +308,6 @@ export async function join(input: JoinInput): Promise<JoinResult> {
   return { ...result.status, existing: false as const, emailed };
 }
 
-// Their answer to "What's the first errand you'd hand Quincy?", asked after signing up
-export async function setFirstJob(id: string, job: unknown) {
-  const pick = FIRST_JOBS.find((j) => j === job);
-  if (!pick) throw new JoinError('job', 'Pick one of the options.');
-  const s = getStore();
-  return s.exclusive(async () => {
-    const m = await s.byId(id);
-    if (!m) return false;
-    await s.update({ ...m, firstJob: pick });
-    return true;
-  });
-}
-
 export async function statusFor(id: string): Promise<Status | null> {
   const s = getStore();
   const m = await s.byId(id);
@@ -331,9 +317,9 @@ export async function statusFor(id: string): Promise<Status | null> {
 export async function exportCsv() {
   const list = byJoinOrder(await getStore().all());
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const head = ['member_no', 'name', 'email', 'phone', 'joined', 'invited', 'news_opt_in', 'first_errand', 'source', 'form'];
+  const head = ['member_no', 'name', 'email', 'phone', 'joined', 'invited', 'news_opt_in', 'source', 'form'];
   const lines = list.map((m, i) =>
-    [i + 1, m.name, m.email, m.phone, m.createdAt, m.invitedAt, m.consent ? 'yes' : 'no', m.firstJob, m.source, m.form].map(esc).join(','),
+    [i + 1, m.name, m.email, m.phone, m.createdAt, m.invitedAt, m.consent ? 'yes' : 'no', m.source, m.form].map(esc).join(','),
   );
   return [head.join(','), ...lines].join('\n');
 }

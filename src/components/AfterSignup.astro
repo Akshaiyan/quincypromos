@@ -1,32 +1,16 @@
 ---
 // What you see straight after joining, in the hero and at the bottom of the page:
-// you're on the list, one optional tap-to-answer question, and a way to send Quincy to a friend.
+// you're on the list, and a way to send Quincy to a friend.
 // It never shows numbers and never promises a call.
 interface Props {
   tone?: 'light' | 'dark';
 }
 const { tone = 'light' } = Astro.props;
-const jobs = [
-  ['call', 'A phone call'],
-  ['food', 'A food order'],
-  ['booking', 'A booking'],
-  ['email', 'An email'],
-  ['other', 'Something else'],
-];
 ---
 
 <div class={`as as-${tone}`} data-after>
   <p class="as-title" data-after-title>You’re on the list.</p>
   <p class="as-text" data-after-text>We’re letting people in in small batches, and we’ll email you when your spot opens.</p>
-
-  <div class="as-ask" data-after-ask hidden>
-    <p class="as-q">What’s the first errand you’d hand Quincy?</p>
-    <div class="as-chips" role="group" aria-label="What’s the first errand you’d hand Quincy?" data-after-chips>
-      {jobs.map(([key, label]) => <button type="button" class="as-chip" data-job={key} aria-pressed="false">{label}</button>)}
-    </div>
-    <p class="as-thanks" data-after-thanks role="status"></p>
-    <button type="button" class="as-skip" data-after-skip>Not now</button>
-  </div>
 
   <div class="as-share-row">
     <button type="button" class="as-share" data-after-share>Send Quincy to a friend</button>
@@ -35,7 +19,7 @@ const jobs = [
 </div>
 
 <script>
-  import { answerFirstJob, onMember, shareQuincy } from '../lib/joinClient';
+  import { onMember, shareQuincy } from '../lib/joinClient';
 
   const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-after]'));
   const all = <T extends Element>(sel: string) => panels.flatMap((p) => Array.from(p.querySelectorAll<T>(sel)));
@@ -55,36 +39,7 @@ const jobs = [
     }
     all<HTMLElement>('[data-after-title]').forEach((el) => { el.textContent = title; });
     all<HTMLElement>('[data-after-text]').forEach((el) => { el.textContent = text; });
-    const ask = Boolean(m.id) && !m.answered && !m.invited;
-    all<HTMLElement>('[data-after-ask]').forEach((el) => { el.hidden = !ask; });
   });
-
-  all<HTMLButtonElement>('[data-job]').forEach((chip) =>
-    chip.addEventListener('click', async () => {
-      const chips = all<HTMLButtonElement>('[data-job]');
-      chips.forEach((c) => {
-        c.disabled = true;
-        c.setAttribute('aria-pressed', String(c.dataset.job === chip.dataset.job));
-      });
-      const ok = await answerFirstJob(chip.dataset.job ?? '');
-      all<HTMLElement>('[data-after-thanks]').forEach((el) => {
-        el.textContent = ok ? 'Noted. Thanks, that helps us decide what Quincy gets brilliant at first.' : 'That didn’t save. Tap one again.';
-      });
-      if (ok) {
-        all<HTMLElement>('[data-after-chips]').forEach((el) => { el.hidden = true; });
-        all<HTMLElement>('[data-after-skip]').forEach((el) => { el.hidden = true; });
-        window.dispatchEvent(new Event('quincy:answered'));
-      }
-      else chips.forEach((c) => { c.disabled = false; c.setAttribute('aria-pressed', 'false'); });
-    }),
-  );
-
-  all<HTMLButtonElement>('[data-after-skip]').forEach((btn) =>
-    btn.addEventListener('click', () => {
-      all<HTMLElement>('[data-after-ask]').forEach((el) => { el.hidden = true; });
-      window.dispatchEvent(new Event('quincy:answered'));
-    }),
-  );
 
   all<HTMLButtonElement>('[data-after-share]').forEach((btn) =>
     btn.addEventListener('click', async () => {
@@ -107,40 +62,7 @@ const jobs = [
     text-wrap: balance;
   }
   .as-text { margin-top: 0.75rem; font-size: 1.08rem; line-height: 1.5; max-width: 30em; }
-  .as-ask { margin-top: 1.6rem; }
-  .as-ask[hidden] { display: none; }
-  .as-q { font-weight: 600; font-size: 1rem; }
-  .as-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
-  .as-chips[hidden] { display: none; }
-  .as-chip {
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    border-radius: 999px;
-    border: 1.5px solid color-mix(in srgb, currentColor 28%, transparent);
-    background: transparent;
-    color: inherit;
-    font: 550 0.98rem var(--sans);
-    cursor: pointer;
-    transition: border-color 150ms ease, background-color 150ms ease;
-  }
-  .as-chip:hover:not(:disabled) { border-color: currentColor; }
-  .as-chip[aria-pressed='true'] { background: color-mix(in srgb, currentColor 12%, transparent); border-color: currentColor; }
-  .as-chip:disabled { cursor: default; }
-  .as-thanks { margin-top: 0.75rem; font-size: 0.98rem; }
-  .as-skip {
-    margin-top: 0.6rem;
-    padding: 0.25rem 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    opacity: 0.7;
-    font: 500 0.95rem var(--sans);
-    cursor: pointer;
-  }
-  .as-skip:hover { opacity: 1; text-decoration: underline; text-underline-offset: 0.25em; }
-  .as-skip[hidden] { display: none; }
-  .as-thanks:empty { display: none; }
-  .as-share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 1.6rem; }
+  .as-share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 1.25rem; }
   .as-share {
     padding: 0;
     border: 0;
@@ -155,15 +77,11 @@ const jobs = [
   .as-share:hover { text-decoration-thickness: 2.5px; }
   .as-shared { font-size: 0.95rem; opacity: 0.8; }
 
-  .as-light .as-text,
-  .as-light .as-thanks { color: var(--ink-soft); }
-  :global(.hero.is-night) .as-light .as-text,
-  :global(.hero.is-night) .as-light .as-thanks { color: rgba(255, 255, 255, 0.78); }
+  .as-light .as-text { color: var(--ink-soft); }
+  :global(.hero.is-night) .as-light .as-text { color: rgba(255, 255, 255, 0.78); }
 
   .as-dark { color: #fff; }
   .as-dark .as-title { color: var(--dawn-1, #f7e5d3); }
-  .as-dark .as-text,
-  .as-dark .as-thanks { color: rgba(255, 255, 255, 0.78); }
-  .as-dark .as-chip:focus-visible,
+  .as-dark .as-text { color: rgba(255, 255, 255, 0.78); }
   .as-dark .as-share:focus-visible { outline-color: #fff; }
 </style>
