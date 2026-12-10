@@ -14,17 +14,17 @@ import OtherWay from '../components/OtherWay.astro';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const title = 'Quincy: life admin, handled';
+const title = 'Quincy: your assistant, not theirs';
 const description =
-  'Hand Quincy the calls, bookings and emails you keep putting off. It does them for you, and asks before anything sends, books or pays. Join the private beta.';
+  'The assistant that actually does things, across everything you use. It makes the calls, books, buys and chases for you, and nothing goes out without your yes. Join the private beta.';
 
 const joinHref = '#join';
 const canonical = new URL('/', Astro.site).href;
 const ogImage = new URL('/og.png', Astro.site).href;
 
 const words = (text: string, start = 0) => text.split(' ').map((w, i) => ({ w, i: start + i }));
-const h1a = words('Life admin,');
-const h1b = words('handled.', h1a.length);
+const h1a = words('Your assistant.');
+const h1b = words('Not theirs.', h1a.length);
 
 // Hero reel: one real day with Quincy, looping through the night.
 const reelSkies = {
@@ -266,8 +266,9 @@ const faqs = [
               <span class="line soft">{h1b.map(({ w, i }) => <><span class="w" style={`--i:${i}`}>{w}</span>{' '}</>)}</span>
             </h1>
             <p class="lede hero-lede">
-              Hand Quincy the calls, bookings and emails you keep putting off. Ask once and it does them for you: it
-              rings the dentist, books the table, chases the reply.
+              The assistant that actually does things, across everything you use. It makes the calls, books, buys and
+              chases for you, and remembers your life so you don’t have to. You own that memory, and nothing goes out
+              without your yes.
             </p>
             <HeroSignup />
             <div class="hero-actions">

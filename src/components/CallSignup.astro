@@ -365,6 +365,35 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       }, delay);
     };
 
+    // Glide to the call scene, playing it quickly so it's ready when you arrive
+    const sideBySide = window.matchMedia('(min-width: 1080px)');
+    const goToCall = (duration: number, then?: () => void) => {
+      play(true);
+      const l = lenis();
+      const smooth = still ? 'auto' : 'smooth';
+      if (sideBySide.matches) {
+        // the whole scene fits on screen: frame it
+        if (l) l.scrollTo(stage, { offset: Math.min(0, (stage.offsetHeight - window.innerHeight) / 2), duration, onComplete: then });
+        else { stage.scrollIntoView({ behavior: smooth, block: 'center' }); then?.(); }
+      } else {
+        const f = form.hidden ? done : form;
+        if (l) l.scrollTo(f, { offset: -Math.max(24, (window.innerHeight - f.offsetHeight) / 2), duration, onComplete: then });
+        else { f.scrollIntoView({ behavior: smooth, block: 'center' }); then?.(); }
+      }
+    };
+
+    // After the welcome: answer the question (or skip it), then on into the sunrise.
+    // They may answer in the hero before the glide gets here, so remember that.
+    let asked = false;
+    window.addEventListener('quincy:answered', () => { asked = true; });
+    const thenSunrise = (m: { id?: string; answered: boolean; invited: boolean }, delay = 600) => {
+      if (m.id && !m.answered && !m.invited && !asked) {
+        window.addEventListener('quincy:answered', () => riseAfter(1400), { once: true });
+      } else {
+        riseAfter(delay);
+      }
+    };
+
     // Whichever form they used (this one, the hero's, or an earlier visit), show they're on the list
     onMember((m) => {
       answer();
@@ -375,11 +404,16 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
       document.querySelectorAll<HTMLElement>('.site-header [data-join]').forEach((b) => { b.textContent = 'You’re in'; });
       if (m.form === 'bottom') {
         done.focus({ preventScroll: true });
-        if (m.id && !m.answered && !m.invited) {
-          window.addEventListener('quincy:answered', () => riseAfter(1400), { once: true });
-        } else {
-          riseAfter();
-        }
+        thenSunrise(m);
+      } else if (m.form === 'hero' && !still && lenis()) {
+        // Joined at the top: a beat to see it worked, then down to the call, which picks up,
+        // and from there into the sunrise
+        window.setTimeout(() => {
+          goToCall(2.6, () => {
+            done.focus({ preventScroll: true });
+            thenSunrise(m, 1600);
+          });
+        }, 700);
       }
     });
 
@@ -403,22 +437,11 @@ const letters = [...'quincy'].map((ch, i) => ({ ch, i: [2, 1, 0, 0, 1, 2][i] }))
     });
 
     // Every "Get my invite" button glides here; the scene plays faster so the form is ready
-    const sideBySide = window.matchMedia('(min-width: 1080px)');
     document.querySelectorAll<HTMLAnchorElement>('[data-join]').forEach((a) =>
       a.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        play(true);
-        const l = lenis();
-        if (sideBySide.matches) {
-          // the whole scene fits on screen: frame it
-          if (l) l.scrollTo(stage, { offset: Math.min(0, (stage.offsetHeight - window.innerHeight) / 2), duration: 1.8 });
-          else stage.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
-        } else {
-          const f = form.hidden ? done : form;
-          if (l) l.scrollTo(f, { offset: -(window.innerHeight - f.offsetHeight) / 2, duration: 1.8 });
-          else f.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
-        }
+        goToCall(1.8);
         if (!form.hidden) setTimeout(() => emailIn.focus({ preventScroll: true }), still ? 0 : 1600);
       }),
     );

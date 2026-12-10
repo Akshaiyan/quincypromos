@@ -25,6 +25,7 @@ const jobs = [
       {jobs.map(([key, label]) => <button type="button" class="as-chip" data-job={key} aria-pressed="false">{label}</button>)}
     </div>
     <p class="as-thanks" data-after-thanks role="status"></p>
+    <button type="button" class="as-skip" data-after-skip>Not now</button>
   </div>
 
   <div class="as-share-row">
@@ -49,7 +50,8 @@ const jobs = [
       title = 'You’re already on the list.';
       text = 'We’ll email you at that address when your spot opens.';
     } else if (m.emailed) {
-      text = 'We’ve just sent you a welcome email. We’re letting people in in small batches, and we’ll email you again when your spot opens.';
+      const to = m.email ? ` to ${m.email}` : '';
+      text = `We’ve sent a welcome email${to}. Can’t see it in a minute? Check your junk or promotions folder. We’re letting people in in small batches, and we’ll email you again when your spot opens.`;
     }
     all<HTMLElement>('[data-after-title]').forEach((el) => { el.textContent = title; });
     all<HTMLElement>('[data-after-text]').forEach((el) => { el.textContent = text; });
@@ -70,9 +72,17 @@ const jobs = [
       });
       if (ok) {
         all<HTMLElement>('[data-after-chips]').forEach((el) => { el.hidden = true; });
+        all<HTMLElement>('[data-after-skip]').forEach((el) => { el.hidden = true; });
         window.dispatchEvent(new Event('quincy:answered'));
       }
       else chips.forEach((c) => { c.disabled = false; c.setAttribute('aria-pressed', 'false'); });
+    }),
+  );
+
+  all<HTMLButtonElement>('[data-after-skip]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      all<HTMLElement>('[data-after-ask]').forEach((el) => { el.hidden = true; });
+      window.dispatchEvent(new Event('quincy:answered'));
     }),
   );
 
@@ -117,6 +127,18 @@ const jobs = [
   .as-chip[aria-pressed='true'] { background: color-mix(in srgb, currentColor 12%, transparent); border-color: currentColor; }
   .as-chip:disabled { cursor: default; }
   .as-thanks { margin-top: 0.75rem; font-size: 0.98rem; }
+  .as-skip {
+    margin-top: 0.6rem;
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    opacity: 0.7;
+    font: 500 0.95rem var(--sans);
+    cursor: pointer;
+  }
+  .as-skip:hover { opacity: 1; text-decoration: underline; text-underline-offset: 0.25em; }
+  .as-skip[hidden] { display: none; }
   .as-thanks:empty { display: none; }
   .as-share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 1.6rem; }
   .as-share {

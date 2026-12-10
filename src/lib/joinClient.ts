@@ -9,6 +9,7 @@ export type Member = {
   existing: boolean;
   restored: boolean; // shown because this device signed up earlier, not just now
   form: string; // which form was used: hero, bottom or restored
+  email?: string; // the address they just used, shown back so typos get spotted
 };
 
 const KEY = 'quincy-member';
@@ -77,6 +78,7 @@ export async function join(email: string, updates: boolean, form: string, trap =
       existing: Boolean(out.existing),
       restored: false,
       form,
+      email,
     });
     return { ok: true };
   } catch {
